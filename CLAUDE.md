@@ -129,5 +129,11 @@ documents     (id, owner_id, kind, storage_key, filename, content_type, created_
 
 ## Comandos
 
-(preencher quando o projeto for criado — ex.: `./mvnw spring-boot:run`, `./mvnw test`,
-`npm start`, `npm test`)
+Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `docker-compose.yml` (Postgres 18).
+
+- Banco local: `docker compose up -d` (db/usuário/senha `locafacil`, porta 5432)
+- Backend: `cd backend && ./mvnw spring-boot:run` (porta 8080; variáveis `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`)
+- Testes backend: `cd backend && ./mvnw test` (usa Testcontainers — precisa do Docker)
+- Frontend: `cd frontend && npm start` (porta 4200; `/api` é redirecionado para 8080 via `proxy.conf.json`)
+- Testes frontend: `cd frontend && npx ng test --watch=false` (Vitest)
+- Build frontend: `cd frontend && npx ng build`

@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: locafacil
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/locafacil}
+    username: ${DB_USERNAME:locafacil}
+    password: ${DB_PASSWORD:locafacil}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
