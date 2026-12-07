@@ -140,3 +140,5 @@ Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `doc
 - Frontend: `cd frontend && npm start` (porta 4200; `/api` é redirecionado para 8080 via `proxy.conf.json`)
 - Testes frontend: `cd frontend && npx ng test --watch=false` (Vitest)
 - Build frontend: `cd frontend && npx ng build`
+- Lint frontend: `cd frontend && npm run lint` (ESLint com angular-eslint)
+- Formatação frontend: `cd frontend && npm run format` (corrige) / `npm run format:check` (só verifica)
