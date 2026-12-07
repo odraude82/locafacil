@@ -126,6 +126,9 @@ documents     (id, owner_id, kind, storage_key, filename, content_type, created_
 - Commits pequenos, mensagens no imperativo.
 - Antes de adicionar uma dependência ou abstração nova, perguntar se ela é necessária para o
   escopo atual.
+- Skills em `.claude/skills/` (Angular, Spring Boot, Spring Security, testes) são referência de boas
+  práticas. Em conflito entre as skills e este arquivo, vale este arquivo (ex.: não adotar meta de
+  cobertura, Jacoco ou Instancio sem decisão explícita).
 
 ## Comandos
 
