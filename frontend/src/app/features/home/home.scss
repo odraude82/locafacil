@@ -1,0 +1,19 @@
+h1 {
+  font: var(--mat-sys-headline-medium);
+}
+
+.callout {
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+
+  h2 {
+    margin: 0 0 8px;
+    font: var(--mat-sys-title-large);
+  }
+
+  p {
+    margin: 0 0 16px;
+  }
+}

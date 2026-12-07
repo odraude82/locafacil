@@ -30,7 +30,8 @@ Diferenciais iniciais:
 3. Inquilinos: nome, CPF, e-mail, telefone.
 4. Contratos: imóvel, inquilino, valor, dia de vencimento, data de início, prazo (meses),
    índice de reajuste (IPCA | IGPM | NENHUM), multa e juros por atraso, upload do PDF.
-5. Parcelas (charges) geradas automaticamente ao salvar o contrato (próximos 12 meses).
+5. Parcelas (charges) geradas automaticamente ao salvar o contrato (próximos 12 meses); o job
+   diário mantém sempre 12 meses à frente até o fim do prazo do contrato.
 6. Pix estático (BR Code / copia e cola + QR Code) com a chave do próprio locador e o valor da parcela.
 7. Baixa manual: "marcar como paga" (data e valor recebido).
 8. Painel: recebido no mês, em atraso, próximos vencimentos.
@@ -53,14 +54,14 @@ módulo para imobiliárias, DIMOB.
 
 - **Backend:** Java (LTS mais recente disponível) + Spring Boot (versão estável), Spring Web,
   Spring Data JPA, Spring Security, Bean Validation, Flyway.
-- **Frontend:** Angular (versão estável), standalone components, Angular Material ou PrimeNG.
+- **Frontend:** Angular (versão estável), standalone components, Angular Material.
 - **Banco:** PostgreSQL. Migrações somente via Flyway.
 - **Jobs:** `@Scheduled` do Spring (um job diário às 06:00 America/Sao_Paulo). Migrar para
   Quartz/ShedLock só se houver mais de uma instância.
 - **E-mail:** provedor SMTP/API (ex.: Resend ou Amazon SES).
 - **PDF:** OpenPDF ou similar. **QR Code:** ZXing.
-- **Deploy sugerido:** backend em Railway/Render/Fly.io; frontend estático (Vercel/Netlify ou
-  servido pelo próprio Spring); Postgres gerenciado (Neon/Supabase).
+- **Deploy sugerido:** backend em Railway/Render/Fly.io, servindo também o build do Angular
+  (mesmo domínio, exigido pela sessão por cookie); Postgres gerenciado (Neon/Supabase).
 
 ## Arquitetura
 
@@ -71,6 +72,9 @@ módulo para imobiliárias, DIMOB.
 - **Multi-tenant por `owner_id`:** toda entidade de negócio pertence a um locador. Toda consulta
   filtra por `owner_id` do usuário autenticado — nunca confiar em IDs vindos do cliente sem
   verificar a posse. Cobrir isso com testes.
+- **Autenticação:** sessão por cookie (`HttpOnly`, `SameSite=Lax`, `Secure` em produção), sem JWT.
+  CSRF ligado: o backend envia o cookie `XSRF-TOKEN` e o Angular devolve no cabeçalho
+  `X-XSRF-TOKEN`. Frontend e API no mesmo domínio (em dev, via proxy do `ng serve`).
 
 ## Modelo de dados (inicial)
 
@@ -82,8 +86,8 @@ leases        (id, owner_id, property_id, tenant_id, rent_amount, due_day, start
                duration_months, adjustment_index, late_fee_pct, monthly_interest_pct,
                status [ACTIVE|ENDED], document_id, portal_token)
 charges       (id, owner_id, lease_id, reference_month, due_date, amount,
-               status [PENDING|PAID|OVERDUE|CANCELED], paid_at, paid_amount)
-payments      (id, owner_id, charge_id, amount, paid_at, method, proof_document_id, notes)
+               status [PENDING|PAID|CANCELED], paid_at, paid_amount)
+payments      (id, owner_id, charge_id, amount, paid_at, method, proof_document_id, notes)  -- v1
 adjustments   (id, owner_id, lease_id, applied_on, index, accumulated_pct, old_amount, new_amount)
 documents     (id, owner_id, kind, storage_key, filename, content_type, created_at)
 ```
@@ -93,7 +97,10 @@ documents     (id, owner_id, kind, storage_key, filename, content_type, created_
 - **Dinheiro:** `BigDecimal` no Java, `numeric(12,2)` no banco. Nunca `double`.
 - **Datas:** `LocalDate` para vencimentos; fuso de referência `America/Sao_Paulo`.
 - **Vencimento:** se `due_day` não existir no mês (ex.: 31), usar o último dia do mês.
-- **Atraso:** job diário marca como `OVERDUE` parcelas `PENDING` com `due_date < hoje`.
+- **Atraso:** calculado na consulta, não gravado: parcela em atraso = `PENDING` com
+  `due_date < hoje` (America/Sao_Paulo). Não existe status `OVERDUE` no banco.
+- **Pagamento (v0):** a baixa manual grava `paid_at` e `paid_amount` na própria `charges`, que é a
+  fonte da verdade. A tabela `payments` só entra no v1, com o upload de comprovante.
 - **Multa e juros:** definidos por contrato; calculados apenas para exibição/cobrança
   (multa única + juros pro rata dia). O sistema não presume valores jurídicos padrão.
 - **Reajuste:** anual, na data de aniversário do contrato, pelo índice acumulado dos 12 meses
@@ -138,7 +145,7 @@ Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `doc
 - Backend: `cd backend && ./mvnw spring-boot:run` (porta 8080; variáveis `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`)
 - Testes backend: `cd backend && ./mvnw test` (usa Testcontainers — precisa do Docker)
 - Frontend: `cd frontend && npm start` (porta 4200; `/api` é redirecionado para 8080 via `proxy.conf.json`)
-- Testes frontend: `cd frontend && npx ng test --watch=false` (Vitest)
+- Testes frontend: `cd frontend && npm run test:ci` (Vitest, execução única; `npm test` roda em modo watch)
 - Build frontend: `cd frontend && npx ng build`
 - Lint frontend: `cd frontend && npm run lint` (ESLint com angular-eslint)
 - Formatação frontend: `cd frontend && npm run format` (corrige) / `npm run format:check` (só verifica)
