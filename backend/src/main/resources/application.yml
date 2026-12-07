@@ -11,3 +11,11 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+server:
+  servlet:
+    session:
+      timeout: 7d
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}

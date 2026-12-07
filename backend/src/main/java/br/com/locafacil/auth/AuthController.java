@@ -1,0 +1,101 @@
+package br.com.locafacil.auth;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import br.com.locafacil.owner.OwnerDtos.OwnerResponse;
+import br.com.locafacil.owner.OwnerDtos.SignupRequest;
+import br.com.locafacil.owner.OwnerService;
+import br.com.locafacil.shared.BusinessException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+class AuthController {
+
+	record LoginRequest(@NotBlank(message = "Informe seu e-mail.") String email,
+			@NotBlank(message = "Informe sua senha.") String password) {
+	}
+
+	private final OwnerService owners;
+
+	private final AuthenticationManager authenticationManager;
+
+	private final SecurityContextRepository securityContextRepository;
+
+	private final LoginAttemptLimiter limiter;
+
+	AuthController(OwnerService owners, AuthenticationManager authenticationManager,
+			SecurityContextRepository securityContextRepository, LoginAttemptLimiter limiter) {
+		this.owners = owners;
+		this.authenticationManager = authenticationManager;
+		this.securityContextRepository = securityContextRepository;
+		this.limiter = limiter;
+	}
+
+	@PostMapping("/signup")
+	@ResponseStatus(HttpStatus.CREATED)
+	OwnerResponse signup(@Valid @RequestBody SignupRequest body, HttpServletRequest request,
+			HttpServletResponse response) {
+		var owner = owners.signup(body);
+		var principal = new OwnerPrincipal(owner.getId(), owner.getEmail(), null);
+		startSession(UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()),
+				request, response);
+		return OwnerResponse.from(owner);
+	}
+
+	@PostMapping("/login")
+	OwnerResponse login(@Valid @RequestBody LoginRequest body, HttpServletRequest request,
+			HttpServletResponse response) {
+		String email = OwnerService.normalizeEmail(body.email());
+		if (limiter.isBlocked(email)) {
+			throw new BusinessException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_LOGIN_ATTEMPTS",
+					"Muitas tentativas. Aguarde alguns minutos e tente de novo.");
+		}
+		Authentication authentication;
+		try {
+			authentication = authenticationManager
+				.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(email, body.password()));
+		}
+		catch (AuthenticationException ex) {
+			limiter.recordFailure(email);
+			throw new BusinessException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "E-mail ou senha inválidos.");
+		}
+		limiter.reset(email);
+		startSession(authentication, request, response);
+		return owners.profile(((OwnerPrincipal) authentication.getPrincipal()).id());
+	}
+
+	@GetMapping("/me")
+	OwnerResponse me(@AuthenticationPrincipal OwnerPrincipal principal) {
+		return owners.profile(principal.id());
+	}
+
+	private void startSession(Authentication authentication, HttpServletRequest request,
+			HttpServletResponse response) {
+		// Troca o ID da sessão para evitar fixação de sessão.
+		if (request.getSession(false) != null) {
+			request.changeSessionId();
+		}
+		var context = SecurityContextHolder.createEmptyContext();
+		context.setAuthentication(authentication);
+		SecurityContextHolder.setContext(context);
+		securityContextRepository.saveContext(context, request, response);
+	}
+
+}
