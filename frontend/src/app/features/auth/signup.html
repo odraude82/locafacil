@@ -1,0 +1,40 @@
+<main class="card">
+  <p class="brand">LocaFácil</p>
+  <h1>Crie sua conta grátis</h1>
+
+  @if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  }
+
+  <form (submit)="onSubmit(); $event.preventDefault()" novalidate>
+    <mat-form-field>
+      <mat-label>Seu nome</mat-label>
+      <input matInput autocomplete="name" [formField]="signupForm.name" />
+      <mat-error>{{ signupForm.name().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>E-mail</mat-label>
+      <input matInput type="email" autocomplete="email" [formField]="signupForm.email" />
+      <mat-error>{{ signupForm.email().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Senha</mat-label>
+      <input
+        matInput
+        type="password"
+        autocomplete="new-password"
+        [formField]="signupForm.password"
+      />
+      <mat-hint>Pelo menos 8 caracteres.</mat-hint>
+      <mat-error>{{ signupForm.password().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
+    <button matButton="filled" type="submit" [disabled]="sending()">
+      {{ sending() ? 'Criando conta…' : 'Criar conta' }}
+    </button>
+  </form>
+
+  <p class="switch">Já tem conta? <a routerLink="/entrar">Entrar</a></p>
+</main>

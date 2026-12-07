@@ -1,0 +1,11 @@
+<h1>Olá, {{ firstName() }}!</h1>
+
+@if (needsPixKey()) {
+  <section class="callout">
+    <h2>Primeiro passo: cadastre sua chave Pix</h2>
+    <p>É para ela que seus inquilinos vão pagar o aluguel.</p>
+    <a matButton="filled" routerLink="/perfil">Cadastrar chave Pix</a>
+  </section>
+} @else {
+  <p>Sua chave Pix está cadastrada. Em breve você poderá cadastrar imóveis e contratos aqui.</p>
+}

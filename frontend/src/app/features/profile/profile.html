@@ -1,0 +1,43 @@
+<h1>Meus dados</h1>
+
+@if (error()) {
+  <p class="message error" role="alert">{{ error() }}</p>
+}
+@if (saved()) {
+  <p class="message success" role="status">Dados salvos.</p>
+}
+
+<form (submit)="onSubmit(); $event.preventDefault()" novalidate>
+  <mat-form-field>
+    <mat-label>Nome</mat-label>
+    <input matInput autocomplete="name" [formField]="profileForm.name" />
+    <mat-error>{{ profileForm.name().errors()[0]?.message }}</mat-error>
+  </mat-form-field>
+
+  <h2>Chave Pix para receber os aluguéis</h2>
+
+  <mat-form-field>
+    <mat-label>Tipo de chave</mat-label>
+    <mat-select [formField]="profileForm.pixKeyType">
+      <mat-option value="">Nenhuma</mat-option>
+      @for (type of pixKeyTypes; track type[0]) {
+        <mat-option [value]="type[0]">{{ type[1] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  @if (model().pixKeyType) {
+    <mat-form-field>
+      <mat-label>Chave Pix</mat-label>
+      <input matInput [formField]="profileForm.pixKey" />
+      <mat-hint>{{ hintFor(model().pixKeyType) }}</mat-hint>
+      <mat-error>{{ profileForm.pixKey().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+  } @else {
+    <p class="note">{{ hintFor('') }}</p>
+  }
+
+  <button matButton="filled" type="submit" [disabled]="sending()">
+    {{ sending() ? 'Salvando…' : 'Salvar' }}
+  </button>
+</form>

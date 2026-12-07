@@ -1,0 +1,19 @@
+<mat-toolbar>
+  <a class="brand" routerLink="/">LocaFácil</a>
+  <nav aria-label="Principal">
+    <a
+      matButton
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Início</a
+    >
+    <a matButton routerLink="/perfil" routerLinkActive="active">Meus dados</a>
+  </nav>
+  <span class="spacer"></span>
+  <button matButton type="button" (click)="logout()">Sair</button>
+</mat-toolbar>
+
+<main class="content">
+  <router-outlet />
+</main>

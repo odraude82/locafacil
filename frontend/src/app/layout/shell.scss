@@ -1,0 +1,25 @@
+mat-toolbar {
+  gap: 8px;
+  background: var(--mat-sys-surface-container);
+}
+
+.brand {
+  margin-right: 16px;
+  font: var(--mat-sys-title-large);
+  color: var(--mat-sys-primary);
+  text-decoration: none;
+}
+
+.active {
+  background: var(--mat-sys-secondary-container);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.content {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
