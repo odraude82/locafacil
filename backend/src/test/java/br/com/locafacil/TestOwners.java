@@ -1,7 +1,6 @@
 package br.com.locafacil;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 import java.util.UUID;
 
@@ -22,7 +21,7 @@ public final class TestOwners {
 	public static MockHttpSession signup(MockMvcTester mvc, String name) {
 		MvcTestResult result = mvc.post()
 			.uri("/api/v1/auth/signup")
-			.with(csrf())
+			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
 					{"name": "%s", "email": "%s", "password": "senha-segura-123"}

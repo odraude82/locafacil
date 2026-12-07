@@ -1,7 +1,6 @@
 package br.com.locafacil.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 import java.util.UUID;
 
@@ -16,6 +15,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
+import br.com.locafacil.RealCsrf;
 import br.com.locafacil.TestcontainersConfiguration;
 import jakarta.servlet.http.Cookie;
 
@@ -64,7 +64,7 @@ class AuthFlowTest {
 	void signupWithInvalidFieldsReturnsFieldErrors() {
 		MvcTestResult result = mvc.post()
 			.uri("/api/v1/auth/signup")
-			.with(csrf())
+			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
 					{"name": "", "email": "nao-e-email", "password": "curta"}
@@ -145,7 +145,7 @@ class AuthFlowTest {
 	void logoutEndsSession() {
 		MockHttpSession session = sessionOf(signup("Ana", uniqueEmail()));
 
-		assertThat(mvc.post().uri("/api/v1/auth/logout").session(session).with(csrf()))
+		assertThat(mvc.post().uri("/api/v1/auth/logout").session(session).with(RealCsrf.token(mvc)))
 			.hasStatus(HttpStatus.NO_CONTENT);
 
 		assertThat(mvc.get().uri("/api/v1/auth/me").session(session)).hasStatus(HttpStatus.UNAUTHORIZED);
@@ -199,7 +199,7 @@ class AuthFlowTest {
 	void updatingProfileRequiresAuthentication() {
 		assertThat(mvc.put()
 			.uri("/api/v1/owners/me")
-			.with(csrf())
+			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{\"name\": \"Ana\"}")).hasStatus(HttpStatus.UNAUTHORIZED);
 	}
@@ -207,7 +207,7 @@ class AuthFlowTest {
 	private MvcTestResult signup(String name, String email) {
 		return mvc.post()
 			.uri("/api/v1/auth/signup")
-			.with(csrf())
+			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(signupJson(name, email))
 			.exchange();
@@ -216,7 +216,7 @@ class AuthFlowTest {
 	private MvcTestResult login(String email, String password) {
 		return mvc.post()
 			.uri("/api/v1/auth/login")
-			.with(csrf())
+			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
 					{"email": "%s", "password": "%s"}
@@ -228,7 +228,7 @@ class AuthFlowTest {
 		return mvc.put()
 			.uri("/api/v1/owners/me")
 			.session(session)
-			.with(csrf())
+			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(json)
 			.exchange();

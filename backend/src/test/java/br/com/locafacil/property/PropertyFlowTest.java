@@ -1,7 +1,6 @@
 package br.com.locafacil.property;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 import java.util.List;
 import java.util.Map;
@@ -18,6 +17,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import br.com.locafacil.TestOwners;
+import br.com.locafacil.RealCsrf;
 import br.com.locafacil.TestcontainersConfiguration;
 
 @SpringBootTest
@@ -90,7 +90,7 @@ class PropertyFlowTest {
 		MvcTestResult updated = mvc.put()
 			.uri("/api/v1/properties/{id}", casa)
 			.session(ana)
-			.with(csrf())
+			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(MINIMAL_HOUSE.replace("\"number\": \"s/n\"", "\"number\": \"77\""))
 			.exchange();
@@ -120,7 +120,7 @@ class PropertyFlowTest {
 		assertThat(mvc.put()
 			.uri("/api/v1/properties/{id}", anaProperty)
 			.session(bruno)
-			.with(csrf())
+			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(MINIMAL_HOUSE)).hasStatus(HttpStatus.NOT_FOUND);
 		assertThat(post(bruno, "/api/v1/properties/{id}/archive", anaProperty)).hasStatus(HttpStatus.NOT_FOUND);
@@ -142,7 +142,7 @@ class PropertyFlowTest {
 		return mvc.post()
 			.uri("/api/v1/properties")
 			.session(session)
-			.with(csrf())
+			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(json)
 			.exchange();
@@ -153,7 +153,7 @@ class PropertyFlowTest {
 	}
 
 	private MvcTestResult post(MockHttpSession session, String uri, long id) {
-		return mvc.post().uri(uri, id).session(session).with(csrf()).exchange();
+		return mvc.post().uri(uri, id).session(session).with(RealCsrf.token(mvc)).exchange();
 	}
 
 	private static long idOf(MvcTestResult result) {
