@@ -71,7 +71,10 @@ módulo para imobiliárias, DIMOB.
 - API REST JSON sob `/api/v1`. Portal do inquilino sob `/api/v1/portal/{token}`.
 - **Multi-tenant por `owner_id`:** toda entidade de negócio pertence a um locador. Toda consulta
   filtra por `owner_id` do usuário autenticado — nunca confiar em IDs vindos do cliente sem
-  verificar a posse. Cobrir isso com testes.
+  verificar a posse. Cobrir isso com testes. Repositórios buscam por `id` **e** `owner_id`
+  (ex.: `findByIdAndOwnerId`); recurso de outro locador responde 404, sem revelar que existe.
+- **Exclusão:** entidades referenciadas por outras (imóveis, inquilinos) são arquivadas
+  (`active = false`), não apagadas.
 - **Autenticação:** sessão por cookie (`HttpOnly`, `SameSite=Lax`, `Secure` em produção), sem JWT.
   CSRF ligado: o backend envia o cookie `XSRF-TOKEN` e o Angular devolve no cabeçalho
   `X-XSRF-TOKEN`. Frontend e API no mesmo domínio (em dev, via proxy do `ng serve`).

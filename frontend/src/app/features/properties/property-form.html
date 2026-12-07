@@ -1,0 +1,115 @@
+<h1>{{ id() ? 'Editar imóvel' : 'Cadastrar imóvel' }}</h1>
+
+@if (error()) {
+  <p class="message error" role="alert">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="loading">Carregando…</p>
+} @else {
+  <form (submit)="onSubmit(); $event.preventDefault()" novalidate>
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>Apelido (opcional)</mat-label>
+        <input matInput [formField]="propertyForm.nickname" />
+        <mat-hint>Ex.: Apto Centro, Casa da praia.</mat-hint>
+        <mat-error>{{ propertyForm.nickname().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Tipo</mat-label>
+        <mat-select [formField]="propertyForm.type">
+          @for (t of types; track t[0]) {
+            <mat-option [value]="t[0]">{{ t[1] }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ propertyForm.type().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <h2>Endereço</h2>
+
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>Rua</mat-label>
+        <input matInput autocomplete="address-line1" [formField]="propertyForm.street" />
+        <mat-error>{{ propertyForm.street().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="small">
+        <mat-label>Número</mat-label>
+        <input matInput [formField]="propertyForm.number" />
+        <mat-error>{{ propertyForm.number().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>Complemento (opcional)</mat-label>
+        <input matInput autocomplete="address-line2" [formField]="propertyForm.complement" />
+        <mat-error>{{ propertyForm.complement().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="grow">
+        <mat-label>Bairro (opcional)</mat-label>
+        <input matInput [formField]="propertyForm.neighborhood" />
+        <mat-error>{{ propertyForm.neighborhood().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>Cidade</mat-label>
+        <input matInput autocomplete="address-level2" [formField]="propertyForm.city" />
+        <mat-error>{{ propertyForm.city().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="small">
+        <mat-label>UF</mat-label>
+        <mat-select [formField]="propertyForm.state">
+          @for (uf of ufs; track uf) {
+            <mat-option [value]="uf">{{ uf }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ propertyForm.state().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="small">
+        <mat-label>CEP (opcional)</mat-label>
+        <input
+          matInput
+          inputmode="numeric"
+          autocomplete="postal-code"
+          [formField]="propertyForm.zipCode"
+        />
+        <mat-error>{{ propertyForm.zipCode().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <h2>Custos mensais (opcionais)</h2>
+
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>Condomínio</mat-label>
+        <span matTextPrefix>R$&nbsp;</span>
+        <input matInput inputmode="decimal" [formField]="propertyForm.condoAmount" />
+        <mat-error>{{ propertyForm.condoAmount().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="grow">
+        <mat-label>IPTU por mês</mat-label>
+        <span matTextPrefix>R$&nbsp;</span>
+        <input matInput inputmode="decimal" [formField]="propertyForm.iptuAmount" />
+        <mat-hint>Se o carnê é anual, divida por 12.</mat-hint>
+        <mat-error>{{ propertyForm.iptuAmount().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="buttons">
+      <button matButton="filled" type="submit" [disabled]="sending()">
+        {{ sending() ? 'Salvando…' : 'Salvar' }}
+      </button>
+      <a matButton routerLink="/imoveis">Cancelar</a>
+    </div>
+  </form>
+}
