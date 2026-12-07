@@ -1,0 +1,48 @@
+h1 {
+  font: var(--mat-sys-headline-medium);
+}
+
+h2 {
+  margin: 16px 0 12px;
+  font: var(--mat-sys-title-medium);
+}
+
+form {
+  max-width: 720px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.grow {
+  flex: 1 1 240px;
+}
+
+.small {
+  flex: 0 1 140px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.message {
+  max-width: 720px;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+
+.error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.loading {
+  color: var(--mat-sys-on-surface-variant);
+}

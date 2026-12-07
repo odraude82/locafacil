@@ -26,6 +26,24 @@ export const routes: Routes = [
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
       {
+        path: 'imoveis',
+        title: 'Imóveis · LocaFácil',
+        loadComponent: () =>
+          import('./features/properties/property-list').then((m) => m.PropertyList),
+      },
+      {
+        path: 'imoveis/novo',
+        title: 'Cadastrar imóvel · LocaFácil',
+        loadComponent: () =>
+          import('./features/properties/property-form').then((m) => m.PropertyForm),
+      },
+      {
+        path: 'imoveis/:id',
+        title: 'Editar imóvel · LocaFácil',
+        loadComponent: () =>
+          import('./features/properties/property-form').then((m) => m.PropertyForm),
+      },
+      {
         path: 'perfil',
         title: 'Meus dados · LocaFácil',
         loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
