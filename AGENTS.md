@@ -142,3 +142,8 @@ Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `doc
 - Build frontend: `cd frontend && npx ng build`
 - Lint frontend: `cd frontend && npm run lint` (ESLint com angular-eslint)
 - Formatação frontend: `cd frontend && npm run format` (corrige) / `npm run format:check` (só verifica)
+- Hook de pre-commit (Husky + lint-staged): ativado ao rodar `npm install` em `frontend/`. Nos arquivos
+  do frontend que estão no commit, roda `eslint --fix` e `prettier --write`; erro de lint bloqueia o commit.
+  O backend não tem hook.
+- CI (`.github/workflows/ci.yml`): em cada PR e push na `main`, roda `./mvnw verify` no backend e lint,
+  formatação, testes e build no frontend.
