@@ -129,6 +129,15 @@ documents     (id, owner_id, kind, storage_key, filename, content_type, created_
 - Termos de uso e política de privacidade antes do lançamento público.
 - Nunca logar dados pessoais, chaves Pix ou tokens.
 
+## Processo: specs antes do código (SDD)
+
+- Toda funcionalidade nova começa por uma spec em `docs/specs/NNN-nome.md` (modelo e fluxo em
+  `docs/specs/README.md`). Não implementar enquanto a spec tiver "Decisões em aberto" sem resposta.
+- Cada critério de aceite (`CA-NNN.k`) tem pelo menos um teste com o id no nome, escrito antes da
+  implementação. Backend: `@Tag("spec-NNN")` na classe e `@DisplayName("CA-NNN.k: ...")`.
+- Pronto = `scripts/validate-spec.sh NNN` passa (todos os critérios com teste e verdes).
+- Mudou uma regra durante a implementação? Atualizar a spec no mesmo PR.
+
 ## Convenções
 
 - Código, nomes de classes e colunas em **inglês**; textos de interface em **pt-BR**.
@@ -154,10 +163,13 @@ Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `doc
 - Frontend: `cd frontend && npm start` (porta 4200; `/api` é redirecionado para 8080 via `proxy.conf.json`)
 - Testes frontend: `cd frontend && npm run test:ci` (Vitest, execução única; `npm test` roda em modo watch)
 - Build frontend: `cd frontend && npx ng build`
+- Testes de tela: `cd frontend && npm run e2e` (Playwright; precisa do Postgres e da `CPF_ENCRYPTION_KEY`;
+  sobe backend e frontend se não estiverem rodando). Testes em `frontend/e2e/*.e2e.ts`.
+- Validar uma spec: `scripts/validate-spec.sh NNN [--skip-e2e]`.
 - Lint frontend: `cd frontend && npm run lint` (ESLint com angular-eslint)
 - Formatação frontend: `cd frontend && npm run format` (corrige) / `npm run format:check` (só verifica)
 - Hook de pre-commit (Husky + lint-staged): ativado ao rodar `npm install` em `frontend/`. Nos arquivos
   do frontend que estão no commit, roda `eslint --fix` e `prettier --write`; erro de lint bloqueia o commit.
   O backend não tem hook.
-- CI (`.github/workflows/ci.yml`): em cada PR e push na `main`, roda `./mvnw verify` no backend e lint,
-  formatação, testes e build no frontend.
+- CI (`.github/workflows/ci.yml`): em cada PR e push na `main`, roda `./mvnw verify` no backend; lint,
+  formatação, testes e build no frontend; e os testes de tela (Playwright, com Postgres de serviço).
