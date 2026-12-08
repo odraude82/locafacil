@@ -61,27 +61,35 @@ const decode = (s) =>
 // 1. Backend: só as classes marcadas com @Tag("spec-NNN").
 const surefire = join(root, 'backend/target/surefire-reports');
 rmSync(surefire, { recursive: true, force: true });
-run('Backend (JUnit, @Tag spec-' + specArg + ')', './mvnw', ['-q', 'test', `-Dgroups=spec-${specArg}`, '-Dsurefire.failIfNoSpecifiedTests=false', '-DfailIfNoTests=false'], join(root, 'backend'));
+const backendExit = run('Backend (JUnit, @Tag spec-' + specArg + ')', './mvnw', ['-q', 'test', `-Dgroups=spec-${specArg}`, '-Dsurefire.failIfNoSpecifiedTests=false', '-DfailIfNoTests=false'], join(root, 'backend'));
 const backendFiles = existsSync(surefire) ? readdirSync(surefire).filter((f) => f.startsWith('TEST-') && f.endsWith('.xml')).map((f) => join(surefire, f)) : [];
 
 // 2. Frontend, testes unitários (Vitest): só os testes cujo nome tem CA-NNN.
 const vitestReport = join(reports, 'vitest.xml');
-run('Frontend unitário (Vitest)', 'npx', ['ng', 'test', '--watch=false', `--filter=CA-${specArg}\\.`, '--reporters=junit', `--output-file=${vitestReport}`], join(root, 'frontend'));
+const vitestExit = run('Frontend unitário (Vitest)', 'npx', ['ng', 'test', '--watch=false', `--filter=CA-${specArg}\\.`, '--reporters=junit', `--output-file=${vitestReport}`], join(root, 'frontend'));
 
 // 3. Telas (Playwright).
 const e2eReport = join(reports, 'e2e.xml');
+let e2eExit = 0;
 if (!skipE2e) {
-  run('Telas (Playwright)', 'npx', ['playwright', 'test', '--grep', `CA-${specArg}\\.`, '--pass-with-no-tests', '--reporter=junit'], join(root, 'frontend'), { PLAYWRIGHT_JUNIT_OUTPUT_NAME: e2eReport });
+  e2eExit = run('Telas (Playwright)', 'npx', ['playwright', 'test', '--grep', `CA-${specArg}\\.`, '--pass-with-no-tests', '--reporter=junit'], join(root, 'frontend'), { PLAYWRIGHT_JUNIT_OUTPUT_NAME: e2eReport });
 }
 
 const layers = [
-  ['backend', readJunit(backendFiles)],
-  ['unitário', readJunit([vitestReport])],
-  ...(skipE2e ? [] : [['tela', readJunit([e2eReport])]]),
+  ['backend', readJunit(backendFiles), backendExit],
+  ['unitário', readJunit([vitestReport]), vitestExit],
+  ...(skipE2e ? [] : [['tela', readJunit([e2eReport]), e2eExit]]),
 ];
 
 console.log(`\n=== Spec ${specFile}: ${criteria.length} critérios de aceite ===\n`);
 let ok = true;
+// Falhou sem relatório = os testes nem rodaram (ex.: erro de compilação). Não é "sem teste".
+for (const [layer, cases, exit] of layers) {
+  if (exit !== 0 && cases.length === 0) {
+    console.log(`⚠️  ${layer}: os testes não rodaram (código ${exit}); veja o log acima.`);
+    ok = false;
+  }
+}
 for (const id of criteria) {
   const re = new RegExp(`(^|\\W)${id.replace('.', '\\.')}(?!\\d)`);
   const found = layers.flatMap(([layer, cases]) =>

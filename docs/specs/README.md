@@ -40,6 +40,7 @@ scripts/validate-spec.sh 004 --skip-e2e   # sem as telas (mais rápido)
 Para cada `CA-004.k` encontrado na spec, o validador mostra ✅ (todos os testes passaram),
 ❌ (algum falhou) ou ⚪ (sem teste). A spec só está validada se **todos** forem ✅; o código de
 saída é 0 nesse caso e 1 caso contrário.
+Se uma camada nem roda (ex.: erro de compilação), o validador avisa com ⚠️ e a spec não passa.
 
 Os testes de tela precisam do Postgres no ar (`docker compose up -d`) e da `CPF_ENCRYPTION_KEY`
 (`backend/.env`); o Playwright sobe backend e frontend se ainda não estiverem rodando.
