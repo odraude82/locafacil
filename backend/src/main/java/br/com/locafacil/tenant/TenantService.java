@@ -61,6 +61,10 @@ public class TenantService {
 	@Transactional
 	public TenantResponse setActive(long ownerId, long id, boolean active) {
 		var tenant = load(ownerId, id);
+		if (!active && tenants.hasActiveLease(id)) {
+			throw new BusinessException(HttpStatus.CONFLICT, "HAS_ACTIVE_LEASE",
+					"Encerre o contrato ativo antes de arquivar.");
+		}
 		tenant.setActive(active);
 		return toResponse(tenant);
 	}

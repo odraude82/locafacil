@@ -1,0 +1,46 @@
+.end-date {
+  margin: -8px 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.fixed {
+  margin: 0 0 16px;
+
+  dt {
+    font: var(--mat-sys-label-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0 0 8px;
+    font: var(--mat-sys-body-large);
+  }
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
+.missing {
+  max-width: 720px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-low);
+
+  p {
+    margin: 0 0 16px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+// Cabe o rótulo "Dia do vencimento" e a mensagem de erro.
+.day {
+  flex: 0 1 220px;
+}

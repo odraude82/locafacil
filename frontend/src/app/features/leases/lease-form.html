@@ -1,0 +1,142 @@
+<h1>{{ id() ? 'Editar contrato' : 'Cadastrar contrato' }}</h1>
+
+@if (error()) {
+  <p class="message error" role="alert">{{ error() }}</p>
+}
+
+@if (missing(); as m) {
+  <section class="missing">
+    <p>Para cadastrar um contrato, você precisa de pelo menos um imóvel e um inquilino ativos.</p>
+    <div class="links">
+      @if (m.property) {
+        <a matButton="filled" routerLink="/imoveis/novo">Cadastrar imóvel</a>
+      }
+      @if (m.tenant) {
+        <a matButton="filled" routerLink="/inquilinos/novo">Cadastrar inquilino</a>
+      }
+    </div>
+  </section>
+} @else if (loading() || (!id() && (properties.isLoading() || tenants.isLoading()))) {
+  <p class="loading">Carregando…</p>
+} @else if (properties.error() || tenants.error()) {
+  <p class="message error" role="alert">Não foi possível carregar imóveis e inquilinos.</p>
+} @else if (lease()?.status !== 'ENDED') {
+  <form (submit)="onSubmit(); $event.preventDefault()" novalidate>
+    @if (lease(); as l) {
+      <dl class="fixed">
+        <dt>Imóvel</dt>
+        <dd>{{ l.property.title }}</dd>
+        <dt>Inquilino</dt>
+        <dd>{{ l.tenant.name }}</dd>
+      </dl>
+    } @else {
+      <div class="row">
+        <mat-form-field class="grow">
+          <mat-label>Imóvel</mat-label>
+          <mat-select [formField]="leaseForm.propertyId">
+            @for (p of properties.value() ?? []; track p.id) {
+              <mat-option [value]="'' + p.id">{{ propertyTitle(p) }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ leaseForm.propertyId().errors()[0]?.message }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field class="grow">
+          <mat-label>Inquilino</mat-label>
+          <mat-select [formField]="leaseForm.tenantId">
+            @for (t of tenants.value() ?? []; track t.id) {
+              <mat-option [value]="'' + t.id">{{ t.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ leaseForm.tenantId().errors()[0]?.message }}</mat-error>
+        </mat-form-field>
+      </div>
+    }
+
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>Valor do aluguel</mat-label>
+        <span matTextPrefix>R$&nbsp;</span>
+        <input matInput inputmode="decimal" autocomplete="off" [formField]="leaseForm.rentAmount" />
+        <mat-error>{{ leaseForm.rentAmount().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="day">
+        <mat-label>Dia do vencimento</mat-label>
+        <input matInput inputmode="numeric" autocomplete="off" [formField]="leaseForm.dueDay" />
+        <mat-error>{{ leaseForm.dueDay().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>Data de início</mat-label>
+        <input matInput type="date" [formField]="leaseForm.startDate" />
+        <mat-error>{{ leaseForm.startDate().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="grow">
+        <mat-label>Prazo (meses)</mat-label>
+        <input
+          matInput
+          inputmode="numeric"
+          autocomplete="off"
+          [formField]="leaseForm.durationMonths"
+        />
+        <mat-error>{{ leaseForm.durationMonths().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+    @if (endDate(); as end) {
+      <p class="end-date">Termina em {{ end }}</p>
+    }
+
+    <h2>Reajuste, multa e juros</h2>
+
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>Índice de reajuste</mat-label>
+        <mat-select [formField]="leaseForm.adjustmentIndex">
+          @for (i of indexes; track i[0]) {
+            <mat-option [value]="i[0]">{{ i[1] }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>Aplicado uma vez por ano, no aniversário do contrato.</mat-hint>
+        <mat-error>{{ leaseForm.adjustmentIndex().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>Multa (%)</mat-label>
+        <input matInput inputmode="decimal" autocomplete="off" [formField]="leaseForm.lateFeePct" />
+        <mat-hint>Opcional. Use os percentuais do seu contrato.</mat-hint>
+        <mat-error>{{ leaseForm.lateFeePct().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="grow">
+        <mat-label>Juros ao mês (%)</mat-label>
+        <input
+          matInput
+          inputmode="decimal"
+          autocomplete="off"
+          [formField]="leaseForm.monthlyInterestPct"
+        />
+        <mat-hint>Opcional. Cobrados por dia de atraso.</mat-hint>
+        <mat-error>{{ leaseForm.monthlyInterestPct().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <h2>Cobrança</h2>
+    <div class="checks">
+      <mat-checkbox [formField]="leaseForm.chargeCondo">Cobrar o condomínio junto</mat-checkbox>
+      <mat-checkbox [formField]="leaseForm.chargeIptu">Cobrar o IPTU junto</mat-checkbox>
+    </div>
+
+    <div class="buttons">
+      <button matButton="filled" type="submit" [disabled]="sending()">
+        {{ sending() ? 'Salvando…' : 'Salvar' }}
+      </button>
+      <a matButton routerLink="/contratos">Cancelar</a>
+    </div>
+  </form>
+}
