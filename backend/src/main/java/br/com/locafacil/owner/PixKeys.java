@@ -4,6 +4,9 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
+import br.com.locafacil.shared.Cpf;
+import br.com.locafacil.shared.Phones;
+
 /**
  * Valida e normaliza chaves Pix para o formato usado no BR Code.
  */
@@ -25,42 +28,14 @@ final class PixKeys {
 	static Optional<String> normalize(PixKeyType type, String raw) {
 		String value = raw.strip();
 		return switch (type) {
-			case CPF -> Optional.of(value.replaceAll("[.\\-\\s]", "")).filter(PixKeys::isValidCpf);
+			case CPF -> Cpf.normalize(value);
 			case CNPJ -> Optional.of(value.replaceAll("[./\\-\\s]", "").toUpperCase(Locale.ROOT))
 				.filter(PixKeys::isValidCnpj);
 			case EMAIL -> Optional.of(value.toLowerCase(Locale.ROOT))
 				.filter(v -> v.length() <= 77 && EMAIL.matcher(v).matches());
-			case PHONE -> normalizePhone(value);
+			case PHONE -> Phones.normalize(value);
 			case RANDOM -> Optional.of(value.toLowerCase(Locale.ROOT)).filter(v -> RANDOM.matcher(v).matches());
 		};
-	}
-
-	private static Optional<String> normalizePhone(String value) {
-		String digits = value.replaceAll("[^0-9]", "");
-		if (digits.length() == 10 || digits.length() == 11) {
-			digits = "55" + digits;
-		}
-		if ((digits.length() == 12 || digits.length() == 13) && digits.startsWith("55")
-				&& digits.charAt(2) != '0') {
-			return Optional.of("+" + digits);
-		}
-		return Optional.empty();
-	}
-
-	static boolean isValidCpf(String cpf) {
-		if (!cpf.matches("^[0-9]{11}$") || cpf.chars().distinct().count() == 1) {
-			return false;
-		}
-		return checkDigit(cpf, 9, 10) == cpf.charAt(9) - '0' && checkDigit(cpf, 10, 11) == cpf.charAt(10) - '0';
-	}
-
-	private static int checkDigit(String digits, int length, int firstWeight) {
-		int sum = 0;
-		for (int i = 0; i < length; i++) {
-			sum += (digits.charAt(i) - '0') * (firstWeight - i);
-		}
-		int rest = (sum * 10) % 11;
-		return rest == 10 ? 0 : rest;
 	}
 
 	/**

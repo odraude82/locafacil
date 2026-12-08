@@ -1,6 +1,9 @@
 spring:
   application:
     name: locafacil
+  # Desenvolvimento: variáveis em backend/.env (fora do git; modelo em .env.sample).
+  config:
+    import: optional:file:.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/locafacil}
     username: ${DB_USERNAME:locafacil}
@@ -19,3 +22,6 @@ server:
         http-only: true
         same-site: lax
         secure: ${SESSION_COOKIE_SECURE:false}
+app:
+  crypto:
+    cpf-key: ${CPF_ENCRYPTION_KEY:}

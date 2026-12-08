@@ -121,7 +121,9 @@ documents     (id, owner_id, kind, storage_key, filename, content_type, created_
 
 ## Segurança e LGPD
 
-- CPF criptografado em repouso; mascarar em logs e respostas (`***.456.789-**`).
+- CPF criptografado em repouso; mascarar em logs e respostas (`***.456.789-**`). Implementação:
+  `shared/CpfCipher` (AES-256-GCM, chave em `CPF_ENCRYPTION_KEY`). A API nunca devolve o CPF inteiro.
+  Em produção, guardar cópia segura da chave: perdê-la é perder os CPFs gravados.
 - Senhas com BCrypt/Argon2. Rate limit em login e no portal do inquilino.
 - Token do portal: aleatório (≥ 32 bytes), revogável, sem expor IDs sequenciais.
 - Termos de uso e política de privacidade antes do lançamento público.
@@ -145,7 +147,9 @@ documents     (id, owner_id, kind, storage_key, filename, content_type, created_
 Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `docker-compose.yml` (Postgres 18).
 
 - Banco local: `docker compose up -d` (db/usuário/senha `locafacil`, porta 5432)
-- Backend: `cd backend && ./mvnw spring-boot:run` (porta 8080; variáveis `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`)
+- Backend: `cd backend && ./mvnw spring-boot:run` (porta 8080; variáveis `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
+  `CPF_ENCRYPTION_KEY`). Em desenvolvimento, as variáveis ficam em `backend/.env` (fora do git): copie
+  `backend/.env.sample` e gere a chave com `openssl rand -base64 32`. Sem a chave, o backend não sobe.
 - Testes backend: `cd backend && ./mvnw test` (usa Testcontainers — precisa do Docker)
 - Frontend: `cd frontend && npm start` (porta 4200; `/api` é redirecionado para 8080 via `proxy.conf.json`)
 - Testes frontend: `cd frontend && npm run test:ci` (Vitest, execução única; `npm test` roda em modo watch)
