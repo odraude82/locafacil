@@ -1,6 +1,6 @@
 # Spec 004 — Contratos de locação
 
-- **Status:** Rascunho (aguardando as decisões em aberto)
+- **Status:** Implementada
 - **Item do escopo:** v0, item 4 do `AGENTS.md`
 - **Depende de:** imóveis (`property`), inquilinos (`tenant`)
 - **É base para:** 005 — parcelas (geração automática); v1 — reajuste, portal do inquilino
@@ -37,14 +37,25 @@ o prazo e as regras de reajuste, multa e juros. É a partir do contrato que as p
 - **R-004.7 — Índice de reajuste.** Obrigatório: `IPCA`, `IGPM` ou `NONE` (sem reajuste).
 - **R-004.8 — Multa e juros por atraso.** Percentuais de 0 a 100, até 2 casas decimais. A multa é
   única; os juros são ao mês, cobrados pro rata dia (cálculo na spec de cobrança). O sistema não
-  presume valores (ver decisão 4).
+  presume valores: os campos são opcionais e vêm vazios, com a dica "use os percentuais do seu
+  contrato".
 - **R-004.9 — Edição.** Contrato ativo pode ter valor, dia de vencimento, início, prazo, índice,
   multa e juros alterados. O efeito nas parcelas já geradas é definido na spec 005.
 - **R-004.10 — Encerramento.** O locador encerra o contrato informando a data de encerramento
-  (status `ENDED`). Contrato encerrado não pode ser editado nem reaberto.
-- **R-004.11 — Um contrato ativo por imóvel.** (depende da decisão 2)
+  (status `ENDED`), que não pode ser anterior ao início. Contrato encerrado não pode ser editado nem
+  reaberto. O que acontece com as parcelas futuras fica na spec 005.
+- **R-004.11 — Um contrato ativo por imóvel.** Um imóvel tem no máximo um contrato `ACTIVE`. Quem
+  aluga quartos ou kitnets cadastra cada unidade como um imóvel. Garantido também no banco (índice
+  único parcial).
 - **R-004.12 — Arquivar com contrato ativo.** Imóvel ou inquilino com contrato ativo não pode ser
-  arquivado. (depende da decisão 8)
+  arquivado.
+- **R-004.13 — Condomínio e IPTU na cobrança.** O contrato tem duas opções, "cobrar o condomínio
+  junto" e "cobrar o IPTU junto", desmarcadas por padrão. A parcela (spec 005) soma ao aluguel o
+  que estiver marcado, com os valores do imóvel no momento da geração.
+- **R-004.14 — Contrato em andamento.** A data de início pode estar no passado (o caso mais comum
+  no primeiro uso). A spec 005 gera parcelas só a partir do mês atual.
+- **R-004.15 — Sugestões do formulário.** O prazo vem preenchido com 30 meses; o índice de reajuste
+  vem sem seleção, para o locador escolher.
 
 ## Dados
 
@@ -64,11 +75,13 @@ Tabela `leases` (migração `V4__create_leases.sql`):
 | `late_fee_pct` | `numeric(5,2)` | não | 0–100 |
 | `monthly_interest_pct` | `numeric(5,2)` | não | 0–100 |
 | `status` | `varchar(10)` | sim | `ACTIVE`, `ENDED` |
+| `charge_condo` | `boolean` | sim | padrão `false` (R-004.13) |
+| `charge_iptu` | `boolean` | sim | padrão `false` (R-004.13) |
 | `ended_on` | `date` | não | preenchido ao encerrar |
 | `created_at` | `timestamptz` | sim | |
 
+Índice único parcial em `property_id` onde `status = 'ACTIVE'` (R-004.11).
 Ficam para depois, como no modelo do `AGENTS.md`: `document_id` (spec 004b) e `portal_token` (v1).
-Colunas extras dependem da decisão 1.
 
 ## API
 
@@ -76,7 +89,7 @@ Colunas extras dependem da decisão 1.
 |---|---|---|---|
 | `GET` | `/api/v1/leases` | `?status=ACTIVE` (padrão) ou `ENDED` | 200 lista |
 | `GET` | `/api/v1/leases/{id}` | | 200, 404 |
-| `POST` | `/api/v1/leases` | `propertyId`, `tenantId`, `rentAmount`, `dueDay`, `startDate`, `durationMonths`, `adjustmentIndex`, `lateFeePct?`, `monthlyInterestPct?` | 201 + `Location`, 400, 404, 409 |
+| `POST` | `/api/v1/leases` | `propertyId`, `tenantId`, `rentAmount`, `dueDay`, `startDate`, `durationMonths`, `adjustmentIndex`, `lateFeePct?`, `monthlyInterestPct?`, `chargeCondo`, `chargeIptu` | 201 + `Location`, 400, 404, 409 |
 | `PUT` | `/api/v1/leases/{id}` | os mesmos, **sem** `propertyId` e `tenantId` | 200, 400, 404, 409 |
 | `POST` | `/api/v1/leases/{id}/end` | `endedOn` | 200, 400, 404, 409 |
 
@@ -90,9 +103,10 @@ Erros (`code` do ProblemDetail):
 | `VALIDATION_ERROR` | 400 | Verifique os campos informados. (com `errors` por campo) |
 | `PROPERTY_NOT_FOUND` / `TENANT_NOT_FOUND` / `LEASE_NOT_FOUND` | 404 | … não encontrado. |
 | `PROPERTY_ARCHIVED` / `TENANT_ARCHIVED` | 400 | Este imóvel / inquilino está arquivado. |
+| `INVALID_END_DATE` | 400 | A data de encerramento não pode ser anterior ao início do contrato. |
 | `LEASE_ENDED` | 409 | Este contrato já foi encerrado. |
-| `PROPERTY_HAS_ACTIVE_LEASE` | 409 | Este imóvel já tem um contrato ativo. (decisão 2) |
-| `HAS_ACTIVE_LEASE` | 409 | Encerre o contrato ativo antes de arquivar. (decisão 8) |
+| `PROPERTY_HAS_ACTIVE_LEASE` | 409 | Este imóvel já tem um contrato ativo. |
+| `HAS_ACTIVE_LEASE` | 409 | Encerre o contrato ativo antes de arquivar. |
 
 ## Telas
 
@@ -105,7 +119,10 @@ Erros (`code` do ProblemDetail):
     cadastro. Na edição, aparecem só como texto (R-004.3).
   - Valor do aluguel (aceita `1.234,56`), dia de vencimento, data de início, prazo em meses.
   - Abaixo do prazo: "Termina em dd/mm/aaaa", atualizado enquanto o locador digita.
-  - Índice de reajuste; multa (%) e juros ao mês (%).
+  - Índice de reajuste (sem seleção inicial); multa (%) e juros ao mês (%), vazios, com a dica
+    "use os percentuais do seu contrato".
+  - Opções "Cobrar o condomínio junto" e "Cobrar o IPTU junto", desmarcadas.
+  - O prazo vem com 30 meses.
 - **Início:** depois de imóvel e inquilino cadastrados, o próximo passo sugerido é o contrato.
 
 ## Critérios de aceite
@@ -116,7 +133,8 @@ Backend (API e regras):
   todos os campos válidos, então recebe 201 com o contrato `ACTIVE`, o `endDate` calculado e os
   resumos de imóvel e inquilino, e o contrato aparece em `GET /leases`.
 - **CA-004.2** — Quando o valor é zero ou negativo, o dia de vencimento é 0 ou 32, o prazo é 0 ou
-  121, ou falta o índice ou a data de início, então recebe 400 com o erro em cada campo.
+  121, ou falta o índice ou a data de início, então recebe 400 com o erro em cada campo. Data de
+  início no passado é aceita (R-004.14).
 - **CA-004.3** — Quando o imóvel ou o inquilino é de outro locador, então recebe 404 e nenhum
   contrato é criado.
 - **CA-004.4** — Quando o imóvel ou o inquilino está arquivado, então recebe 400
@@ -129,14 +147,16 @@ Backend (API e regras):
   contrato ativo, então os novos valores são salvos; imóvel e inquilino não mudam.
 - **CA-004.8** — Quando o locador encerra um contrato com uma data, então ele passa a `ENDED` com
   `endedOn`, sai da lista de ativos e aparece na de encerrados; editar ou encerrar de novo devolve
-  409 `LEASE_ENDED`.
+  409 `LEASE_ENDED`. Data de encerramento anterior ao início recebe 400.
 - **CA-004.9** — Multa e juros aceitam vazio, 0 e até 100 com 2 casas; recusam negativo, acima de
   100 e mais de 2 casas.
-- **CA-004.10** — (decisão 2) Dado um imóvel com contrato ativo, quando se cria outro contrato para
+- **CA-004.10** — Dado um imóvel com contrato ativo, quando se cria outro contrato para
   ele, então recebe 409 `PROPERTY_HAS_ACTIVE_LEASE`; depois de encerrar o primeiro, o novo é aceito.
-- **CA-004.11** — (decisão 8) Dado um imóvel ou inquilino com contrato ativo, quando o locador tenta
+- **CA-004.11** — Dado um imóvel ou inquilino com contrato ativo, quando o locador tenta
   arquivá-lo, então recebe 409 `HAS_ACTIVE_LEASE`.
 - **CA-004.12** — Sem sessão, todas as rotas de contrato respondem 401.
+- **CA-004.18** — As opções de condomínio e IPTU são `false` quando não enviadas e são salvas e
+  devolvidas quando marcadas.
 
 Telas:
 
@@ -144,7 +164,7 @@ Telas:
   e salva, então volta para a lista e vê o contrato com imóvel, inquilino, "R$ 1.500,00", "vence
   todo dia 10" e o período.
 - **CA-004.14** — Quando o locador informa início e prazo, então o formulário mostra "Termina em"
-  com a data calculada, antes de salvar.
+  com a data calculada, antes de salvar. O prazo vem com 30 meses.
 - **CA-004.15** — Quando o locador salva o formulário vazio, então vê as mensagens de cada campo
   obrigatório e nada é enviado.
 - **CA-004.16** — Dado que o locador não tem imóvel ou inquilino ativo, quando abre o formulário,
@@ -152,31 +172,22 @@ Telas:
 - **CA-004.17** — Quando o locador encerra um contrato pela lista, informando a data, então ele
   some de Ativos e aparece em Encerrados.
 
-## Decisões em aberto
+## Decisões
 
-1. **O que entra no valor cobrado todo mês?** Só o aluguel, ou aluguel + condomínio + IPTU do
-   imóvel? **Recomendação:** o contrato ganha duas opções, "cobrar o condomínio junto" e "cobrar o
-   IPTU junto", desmarcadas por padrão; a parcela (spec 005) soma o que estiver marcado, com os
-   valores do imóvel no momento da geração. Cobre o locador que repassa e o que não repassa.
-2. **Um imóvel pode ter mais de um contrato ativo?** **Recomendação:** não. Quem aluga quartos ou
-   kitnets cadastra cada unidade como um imóvel. Mantém lista, painel e cobrança simples.
-3. **Contrato que já está em andamento (início no passado).** **Recomendação:** aceitar, porque é o
-   caso mais comum no primeiro uso. A spec 005 gera parcelas só a partir do mês atual; meses
-   anteriores ficam fora do sistema.
-4. **Multa e juros: vazios ou com sugestão?** O `AGENTS.md` diz para não presumir valores
-   jurídicos. **Recomendação:** opcionais e vazios, com a dica "use os percentuais do seu
-   contrato". Sem multa e juros, a cobrança mostra só o valor da parcela.
-5. **Índice de reajuste: pré-selecionado?** **Recomendação:** obrigatório e sem pré-seleção, para o
-   locador escolher conscientemente (IPCA, IGP-M ou sem reajuste).
-6. **Prazo: valor sugerido?** **Recomendação:** vir preenchido com 30 meses (prazo comum de
-   contrato residencial), editável.
-7. **Encerrar contrato entra no v0?** **Recomendação:** sim, só com a data de encerramento. O que
-   acontece com as parcelas futuras (cancelar as pendentes depois da data) fica na spec 005.
-8. **Arquivar imóvel ou inquilino com contrato ativo.** **Recomendação:** bloquear, com a mensagem
-   "Encerre o contrato ativo antes de arquivar". Evita contrato ativo apontando para cadastro
-   escondido.
-9. **Garantia** (caução, fiador, seguro-fiança). **Recomendação:** fora do v0.
+Respondidas em 2026-12-08 (todas as recomendações aprovadas):
+
+1. Valor cobrado: opções "cobrar condomínio junto" e "cobrar IPTU junto", desmarcadas → R-004.13.
+2. Um contrato ativo por imóvel → R-004.11.
+3. Contrato em andamento é aceito; parcelas a partir do mês atual (spec 005) → R-004.14.
+4. Multa e juros opcionais e vazios, com dica → R-004.8.
+5. Índice obrigatório, sem pré-seleção → R-004.7, R-004.15.
+6. Prazo sugerido de 30 meses → R-004.15.
+7. Encerrar contrato entra no v0, só com a data → R-004.10.
+8. Bloquear arquivamento com contrato ativo → R-004.12.
+9. Garantia fora do v0 → Fora do escopo.
 
 ## Histórico
 
 - 2026-12-08 — rascunho.
+- 2026-12-08 — decisões respondidas; spec aprovada.
+- 2026-12-08 — implementada; `scripts/validate-spec.sh 004` passa (18 critérios).

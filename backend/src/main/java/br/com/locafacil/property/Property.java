@@ -149,4 +149,9 @@ public class Property {
 		return active;
 	}
 
+	/** Nome curto para listas: o apelido, ou rua e número. */
+	public String getTitle() {
+		return nickname != null ? nickname : street + ", " + number;
+	}
+
 }

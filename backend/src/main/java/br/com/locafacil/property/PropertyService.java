@@ -53,6 +53,10 @@ public class PropertyService {
 	@Transactional
 	public PropertyResponse setActive(long ownerId, long id, boolean active) {
 		var property = load(ownerId, id);
+		if (!active && properties.hasActiveLease(id)) {
+			throw new BusinessException(HttpStatus.CONFLICT, "HAS_ACTIVE_LEASE",
+					"Encerre o contrato ativo antes de arquivar.");
+		}
 		property.setActive(active);
 		return PropertyResponse.from(property);
 	}

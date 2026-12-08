@@ -30,3 +30,33 @@ export async function pick(page: Page, label: string, option: string): Promise<v
   await page.getByLabel(label).click();
   await page.getByRole('option', { name: option, exact: true }).click();
 }
+
+/** POST na API com a sessão e o token CSRF da página; devolve o JSON da resposta. */
+export async function apiPost<T = { id: number }>(
+  page: Page,
+  url: string,
+  data: unknown,
+): Promise<T> {
+  const xsrf = (await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN');
+  const response = await page.request.post(url, {
+    data,
+    headers: { 'X-XSRF-TOKEN': xsrf!.value },
+  });
+  expect(response.ok(), `${url}: ${await response.text()}`).toBeTruthy();
+  return (await response.json()) as T;
+}
+
+export function createProperty(page: Page, nickname = 'Apto Centro'): Promise<{ id: number }> {
+  return apiPost(page, '/api/v1/properties', {
+    nickname,
+    type: 'APARTMENT',
+    street: 'Rua das Flores',
+    number: '120',
+    city: 'Campinas',
+    state: 'SP',
+  });
+}
+
+export function createTenant(page: Page, name = 'Carlos Pereira'): Promise<{ id: number }> {
+  return apiPost(page, '/api/v1/tenants', { name });
+}

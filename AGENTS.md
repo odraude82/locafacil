@@ -87,7 +87,8 @@ properties    (id, owner_id, nickname, address..., type, iptu_amount, condo_amou
 tenants       (id, owner_id, name, cpf_encrypted, email, phone)
 leases        (id, owner_id, property_id, tenant_id, rent_amount, due_day, start_date,
                duration_months, adjustment_index, late_fee_pct, monthly_interest_pct,
-               status [ACTIVE|ENDED], document_id, portal_token)
+               charge_condo, charge_iptu, status [ACTIVE|ENDED], ended_on,
+               document_id, portal_token)   -- detalhes em docs/specs/004-contratos.md
 charges       (id, owner_id, lease_id, reference_month, due_date, amount,
                status [PENDING|PAID|CANCELED], paid_at, paid_amount)
 payments      (id, owner_id, charge_id, amount, paid_at, method, proof_document_id, notes)  -- v1
