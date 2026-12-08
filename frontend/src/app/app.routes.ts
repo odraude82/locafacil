@@ -59,6 +59,21 @@ export const routes: Routes = [
         loadComponent: () => import('./features/tenants/tenant-form').then((m) => m.TenantForm),
       },
       {
+        path: 'contratos',
+        title: 'Contratos · LocaFácil',
+        loadComponent: () => import('./features/leases/lease-list').then((m) => m.LeaseList),
+      },
+      {
+        path: 'contratos/novo',
+        title: 'Cadastrar contrato · LocaFácil',
+        loadComponent: () => import('./features/leases/lease-form').then((m) => m.LeaseForm),
+      },
+      {
+        path: 'contratos/:id',
+        title: 'Editar contrato · LocaFácil',
+        loadComponent: () => import('./features/leases/lease-form').then((m) => m.LeaseForm),
+      },
+      {
         path: 'perfil',
         title: 'Meus dados · LocaFácil',
         loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),

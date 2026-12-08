@@ -1,0 +1,82 @@
+<header class="page-header">
+  <h1>Contratos</h1>
+  <a matButton="filled" routerLink="/contratos/novo">Cadastrar contrato</a>
+</header>
+
+<mat-button-toggle-group
+  aria-label="Filtrar contratos"
+  [value]="status()"
+  (change)="status.set($event.value)"
+>
+  <mat-button-toggle value="ACTIVE">Ativos</mat-button-toggle>
+  <mat-button-toggle value="ENDED">Encerrados</mat-button-toggle>
+</mat-button-toggle-group>
+
+@if (actionError()) {
+  <p class="message error" role="alert">{{ actionError() }}</p>
+}
+
+@if (leases.error()) {
+  <p class="message error" role="alert">
+    Não foi possível carregar seus contratos.
+    <button matButton type="button" (click)="leases.reload()">Tentar de novo</button>
+  </p>
+} @else if (leases.hasValue()) {
+  @let list = leases.value();
+  @if (list.length === 0) {
+    <section class="empty">
+      @if (status() === 'ENDED') {
+        <p>Nenhum contrato encerrado.</p>
+      } @else {
+        <h2>Cadastre seu primeiro contrato</h2>
+        <p>Ligue um imóvel a um inquilino, com o valor e o dia de vencimento.</p>
+        <a matButton="filled" routerLink="/contratos/novo">Cadastrar contrato</a>
+      }
+    </section>
+  } @else {
+    <ul class="cards">
+      @for (l of list; track l.id) {
+        <li class="card">
+          <div class="info">
+            <h2>{{ l.property.title }}</h2>
+            <p>{{ l.tenant.name }}</p>
+            <p>{{ l.rentAmount | currency }} · vence todo dia {{ l.dueDay }}</p>
+            <p class="meta">
+              {{ formatDate(l.startDate) }} a {{ formatDate(l.endDate) }} ·
+              {{ indexLabels[l.adjustmentIndex] }}
+              @if (l.endedOn) {
+                · Encerrado em {{ formatDate(l.endedOn) }}
+              }
+            </p>
+          </div>
+          @if (l.status === 'ACTIVE') {
+            @if (ending() === l.id) {
+              <div class="end-form">
+                <mat-form-field>
+                  <mat-label>Data de encerramento</mat-label>
+                  <input
+                    matInput
+                    type="date"
+                    [value]="endedOn()"
+                    (input)="endedOn.set($any($event.target).value)"
+                  />
+                </mat-form-field>
+                <button matButton="filled" type="button" (click)="confirmEnd(l)">
+                  Confirmar encerramento
+                </button>
+                <button matButton type="button" (click)="ending.set(null)">Cancelar</button>
+              </div>
+            } @else {
+              <div class="actions">
+                <a matButton [routerLink]="['/contratos', l.id]">Editar</a>
+                <button matButton type="button" (click)="startEnding(l)">Encerrar</button>
+              </div>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+} @else {
+  <p class="loading">Carregando…</p>
+}

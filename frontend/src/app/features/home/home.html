@@ -1,15 +1,32 @@
 <h1>Olá, {{ firstName() }}!</h1>
 
-@if (needsPixKey()) {
-  <section class="callout">
-    <h2>Primeiro passo: cadastre sua chave Pix</h2>
-    <p>É para ela que seus inquilinos vão pagar o aluguel.</p>
-    <a matButton="filled" routerLink="/perfil">Cadastrar chave Pix</a>
-  </section>
-} @else {
-  <section class="callout">
-    <h2>Próximo passo: cadastre seus imóveis</h2>
-    <p>Sua chave Pix está cadastrada. Agora cadastre os imóveis que você aluga.</p>
-    <a matButton="filled" routerLink="/imoveis">Ver meus imóveis</a>
-  </section>
+@switch (nextStep()) {
+  @case ('pix') {
+    <section class="callout">
+      <h2>Primeiro passo: cadastre sua chave Pix</h2>
+      <p>É para ela que seus inquilinos vão pagar o aluguel.</p>
+      <a matButton="filled" routerLink="/perfil">Cadastrar chave Pix</a>
+    </section>
+  }
+  @case ('property') {
+    <section class="callout">
+      <h2>Próximo passo: cadastre seus imóveis</h2>
+      <p>Sua chave Pix está cadastrada. Agora cadastre os imóveis que você aluga.</p>
+      <a matButton="filled" routerLink="/imoveis/novo">Cadastrar imóvel</a>
+    </section>
+  }
+  @case ('tenant') {
+    <section class="callout">
+      <h2>Próximo passo: cadastre seus inquilinos</h2>
+      <p>Só o nome é obrigatório. O resto você completa quando tiver.</p>
+      <a matButton="filled" routerLink="/inquilinos/novo">Cadastrar inquilino</a>
+    </section>
+  }
+  @case ('lease') {
+    <section class="callout">
+      <h2>Próximo passo: cadastre o contrato</h2>
+      <p>Ligue o imóvel ao inquilino, com o valor e o dia de vencimento do aluguel.</p>
+      <a matButton="filled" routerLink="/contratos/novo">Cadastrar contrato</a>
+    </section>
+  }
 }
