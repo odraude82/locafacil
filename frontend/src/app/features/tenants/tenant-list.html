@@ -1,0 +1,71 @@
+<header class="page-header">
+  <h1>Inquilinos</h1>
+  <a matButton="filled" routerLink="/inquilinos/novo">Cadastrar inquilino</a>
+</header>
+
+<mat-button-toggle-group
+  aria-label="Filtrar inquilinos"
+  [value]="showArchived()"
+  (change)="showArchived.set($event.value)"
+>
+  <mat-button-toggle [value]="false">Ativos</mat-button-toggle>
+  <mat-button-toggle [value]="true">Arquivados</mat-button-toggle>
+</mat-button-toggle-group>
+
+@if (actionError()) {
+  <p class="message error" role="alert">{{ actionError() }}</p>
+}
+
+@if (tenants.error()) {
+  <p class="message error" role="alert">
+    Não foi possível carregar seus inquilinos.
+    <button matButton type="button" (click)="tenants.reload()">Tentar de novo</button>
+  </p>
+} @else if (tenants.hasValue()) {
+  @let list = tenants.value();
+  @if (list.length === 0) {
+    <section class="empty">
+      @if (showArchived()) {
+        <p>Nenhum inquilino arquivado.</p>
+      } @else {
+        <h2>Cadastre seu primeiro inquilino</h2>
+        <p>Só o nome é obrigatório. O resto você completa quando tiver.</p>
+        <a matButton="filled" routerLink="/inquilinos/novo">Cadastrar inquilino</a>
+      }
+    </section>
+  } @else {
+    <ul class="cards">
+      @for (t of list; track t.id) {
+        <li class="card">
+          <div class="info">
+            <h2>{{ t.name }}</h2>
+            @if (t.cpfMasked) {
+              <p>CPF {{ t.cpfMasked }}</p>
+            }
+            @if (t.email || t.phone) {
+              <p class="meta">
+                {{ t.email }}
+                @if (t.email && t.phone) {
+                  ·
+                }
+                @if (t.phone) {
+                  {{ formatPhone(t.phone) }}
+                }
+              </p>
+            }
+          </div>
+          <div class="actions">
+            @if (t.active) {
+              <a matButton [routerLink]="['/inquilinos', t.id]">Editar</a>
+              <button matButton type="button" (click)="setArchived(t, true)">Arquivar</button>
+            } @else {
+              <button matButton type="button" (click)="setArchived(t, false)">Reativar</button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+} @else {
+  <p class="loading">Carregando…</p>
+}

@@ -44,6 +44,21 @@ export const routes: Routes = [
           import('./features/properties/property-form').then((m) => m.PropertyForm),
       },
       {
+        path: 'inquilinos',
+        title: 'Inquilinos · LocaFácil',
+        loadComponent: () => import('./features/tenants/tenant-list').then((m) => m.TenantList),
+      },
+      {
+        path: 'inquilinos/novo',
+        title: 'Cadastrar inquilino · LocaFácil',
+        loadComponent: () => import('./features/tenants/tenant-form').then((m) => m.TenantForm),
+      },
+      {
+        path: 'inquilinos/:id',
+        title: 'Editar inquilino · LocaFácil',
+        loadComponent: () => import('./features/tenants/tenant-form').then((m) => m.TenantForm),
+      },
+      {
         path: 'perfil',
         title: 'Meus dados · LocaFácil',
         loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),

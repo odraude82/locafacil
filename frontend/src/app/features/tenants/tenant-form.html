@@ -1,0 +1,57 @@
+<h1>{{ id() ? 'Editar inquilino' : 'Cadastrar inquilino' }}</h1>
+
+@if (error()) {
+  <p class="message error" role="alert">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="loading">Carregando…</p>
+} @else {
+  <form (submit)="onSubmit(); $event.preventDefault()" novalidate>
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>Nome completo</mat-label>
+        <input matInput autocomplete="off" [formField]="tenantForm.name" />
+        <mat-error>{{ tenantForm.name().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>{{ storedCpf() ? 'Novo CPF (opcional)' : 'CPF (opcional)' }}</mat-label>
+        <input matInput inputmode="numeric" autocomplete="off" [formField]="tenantForm.cpf" />
+        @if (storedCpf()) {
+          <mat-hint>Atual: {{ storedCpf() }}. Deixe em branco para manter.</mat-hint>
+        } @else {
+          <mat-hint>Necessário para o relatório do Carnê-Leão.</mat-hint>
+        }
+        <mat-error>{{ tenantForm.cpf().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <h2>Contato (opcional)</h2>
+
+    <div class="row">
+      <mat-form-field class="grow">
+        <mat-label>E-mail</mat-label>
+        <input matInput type="email" autocomplete="off" [formField]="tenantForm.email" />
+        <mat-hint>Para enviar lembretes de vencimento.</mat-hint>
+        <mat-error>{{ tenantForm.email().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="grow">
+        <mat-label>Celular</mat-label>
+        <input matInput type="tel" autocomplete="off" [formField]="tenantForm.phone" />
+        <mat-hint>Para cobrar pelo WhatsApp.</mat-hint>
+        <mat-error>{{ tenantForm.phone().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="buttons">
+      <button matButton="filled" type="submit" [disabled]="sending()">
+        {{ sending() ? 'Salvando…' : 'Salvar' }}
+      </button>
+      <a matButton routerLink="/inquilinos">Cancelar</a>
+    </div>
+  </form>
+}
