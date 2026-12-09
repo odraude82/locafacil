@@ -88,6 +88,18 @@ public class Charge {
 		this.status = ChargeStatus.PENDING;
 	}
 
+	void pay(LocalDate paidAt, BigDecimal paidAmount) {
+		this.status = ChargeStatus.PAID;
+		this.paidAt = paidAt;
+		this.paidAmount = paidAmount;
+	}
+
+	void undoPayment() {
+		this.status = ChargeStatus.PENDING;
+		this.paidAt = null;
+		this.paidAmount = null;
+	}
+
 	void cancel() {
 		this.status = ChargeStatus.CANCELED;
 	}
