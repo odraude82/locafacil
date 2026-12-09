@@ -1,6 +1,6 @@
 # Spec 005 — Parcelas (geração automática)
 
-- **Status:** Rascunho (aguardando as decisões em aberto)
+- **Status:** Implementada
 - **Item do escopo:** v0, item 5 do `AGENTS.md`
 - **Depende de:** 004 — contratos
 - **É base para:** 006 — Pix; 007 — baixa manual; 008 — painel; v1 — lembretes, reajuste, Carnê-Leão
@@ -29,7 +29,7 @@ contrato e um job diário mantém sempre os próximos 12 meses gerados, até o f
 - **R-005.2 — Uma parcela por período.** A **competência** (`reference_month`) é o mês em que o
   período começa, gravada como o dia 1 desse mês. Nunca há duas parcelas do mesmo contrato com a
   mesma competência (índice único `lease_id, reference_month`).
-- **R-005.3 — Vencimento.** Depende da decisão 1. Proposta: a parcela vence no `due_day` do mês
+- **R-005.3 — Vencimento.** A parcela vence no `due_day` do mês
   **seguinte** à competência (aluguel pago depois do mês de uso). Se o dia não existir no mês,
   vence no último dia (ex.: dia 31 em fevereiro → 28 ou 29).
 - **R-005.4 — Valor.** Valor = aluguel do contrato + condomínio do imóvel (se `charge_condo`) +
@@ -106,8 +106,8 @@ Cada parcela: `id`, `referenceMonth`, `periodStart`, `periodEnd`, `dueDate`, `re
 ## Telas
 
 - **Lista de contratos:** cada contrato ganha a ação "Parcelas".
-- **Parcelas do contrato `/contratos/:id/parcelas`:** cabeçalho com imóvel, inquilino e valor;
-  tabela (no celular, cartões) com competência ("jan/2027"), vencimento, valor e situação:
+- **Parcelas do contrato `/contratos/:id/parcelas`:** cabeçalho com imóvel, inquilino e aluguel;
+  lista em cartões (igual no computador e no celular) com competência ("jan/2027"), vencimento, valor e situação:
   "A vencer", "Em atraso" (destacada), "Paga", "Cancelada". Quando o valor inclui condomínio ou
   IPTU, a parcela mostra a composição ("Aluguel R$ 1.500,00 + condomínio R$ 420,00").
 - Aviso abaixo da lista: "Mostrando os próximos 12 meses. As parcelas seguintes são criadas
@@ -160,33 +160,23 @@ Telas:
 Os testes usam um relógio fixo (bean `Clock` de teste) para controlar "hoje" e simular a passagem
 dos dias no job.
 
-## Decisões em aberto
+## Decisões
 
-1. **Vencimento: mês seguinte ou mesmo mês da competência?** No aluguel residencial o comum é
-   pagar depois do mês de uso; pela Lei do Inquilinato (art. 20), em regra o locador não pode
-   exigir aluguel antecipado (há exceções, como locação sem garantia). **Recomendação:** vencer no
-   mês seguinte à competência, sem opção no contrato por enquanto. *Não é orientação jurídica.*
-2. **Primeiro e último mês proporcionais?** **Recomendação:** não. Os períodos acompanham a data
-   de início (R-005.1), então todo período tem um mês cheio e o valor é sempre integral. O
-   encerramento antecipado não gera proporcional; se precisar, o locador ajusta na baixa (spec 007).
-3. **Contrato em andamento:** confirmar a interpretação da decisão 3 da spec 004 — não criar
-   parcelas vencidas antes do mês atual (nem como histórico já pago). **Recomendação:** sim; o
-   histórico anterior fica fora do sistema.
-4. **Gravar a composição (aluguel, condomínio, IPTU) ou só o total?** **Recomendação:** gravar os
-   três. Custa três colunas e serve ao recibo (v1) e ao Carnê-Leão, em que condomínio e IPTU
-   repassados em geral não são receita de aluguel.
-5. **Editar o contrato muda quais parcelas?** **Recomendação:** só `PENDING` com vencimento a
-   partir de hoje. Em atraso e pagas ficam como estão (o valor devido não muda depois de vencido).
-6. **Mudar condomínio/IPTU do imóvel recalcula as parcelas futuras?** **Recomendação:** sim, pela
-   mesma regra da decisão 5; senão a cobrança fica desatualizada até o fim da janela de 12 meses.
-7. **Encerramento: quais parcelas cancelar?** Como a parcela vence depois do mês de uso
-   (decisão 1), cancelar "tudo que vence depois do encerramento" cancelaria o último mês usado.
-   **Recomendação:** cancelar as parcelas cujo período começa depois da data de encerramento. Ex.:
-   encerrado em 30/06/2027, o período 15/06–14/07 já tinha começado e continua devido (valor
-   integral, decisão 2); a partir de 15/07, cancelado.
-8. **Onde ver as parcelas no v0?** **Recomendação:** página por contrato (`/contratos/:id/parcelas`).
-   A visão geral de todos os contratos fica no painel (spec 008).
+Respondidas em 2026-12-09 (todas as recomendações aprovadas):
+
+1. Vencimento no mês seguinte à competência, sem opção no contrato → R-005.3.
+2. Sem valor proporcional no primeiro e no último mês → R-005.1.
+3. Contrato em andamento: sem parcelas vencidas antes do mês atual, nem como histórico → R-005.6.
+4. Composição (aluguel, condomínio, IPTU) gravada na parcela → R-005.4.
+5. Edição do contrato recalcula só `PENDING` com vencimento a partir de hoje → R-005.8.
+6. Mudança de condomínio/IPTU do imóvel recalcula pela mesma regra → R-005.9.
+7. Encerramento cancela as parcelas cujo período começa depois da data → R-005.10.
+8. Parcelas vistas numa página por contrato; visão geral no painel (spec 008) → Telas.
 
 ## Histórico
 
 - 2026-12-09 — rascunho.
+- 2026-12-09 — decisões respondidas; spec aprovada.
+- 2026-12-09 — implementada; `scripts/validate-spec.sh 005` passa (17 critérios). Lista em cartões
+  também no computador (mais simples que tabela + cartões). Contrato e imóvel avisam as parcelas por
+  eventos (`LeaseEvents`, `PropertyUpdated`), na mesma transação.

@@ -3,6 +3,7 @@ package br.com.locafacil.property;
 import java.time.Clock;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,9 +19,12 @@ public class PropertyService {
 
 	private final Clock clock;
 
-	PropertyService(PropertyRepository properties, Clock clock) {
+	private final ApplicationEventPublisher events;
+
+	PropertyService(PropertyRepository properties, Clock clock, ApplicationEventPublisher events) {
 		this.properties = properties;
 		this.clock = clock;
+		this.events = events;
 	}
 
 	@Transactional(readOnly = true)
@@ -47,6 +51,7 @@ public class PropertyService {
 	public PropertyResponse update(long ownerId, long id, PropertyRequest request) {
 		var property = load(ownerId, id);
 		property.update(request);
+		events.publishEvent(new PropertyUpdated(property.getId()));
 		return PropertyResponse.from(property);
 	}
 
