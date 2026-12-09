@@ -1,6 +1,6 @@
 # Spec 007 — Baixa manual (marcar parcela como paga)
 
-- **Status:** Rascunho
+- **Status:** Implementada
 - **Item do escopo:** v0, item 7 do `AGENTS.md`
 - **Depende de:** 004 — contratos (multa e juros); 005 — parcelas; 006 — Pix
 - **É base para:** 008 — painel (recebido no mês); v1 — portal do inquilino (recibo), Carnê-Leão
@@ -91,7 +91,7 @@ Erros:
 | `CHARGE_NOT_FOUND` | 404 | Parcela não encontrada. |
 | `CHARGE_NOT_PENDING` | 409 | Esta parcela não está em aberto. |
 | `CHARGE_NOT_PAID` | 409 | Esta parcela não está paga. |
-| validação | 400 | "Informe a data do pagamento." / "A data do pagamento não pode ser futura." / "Informe um valor maior que zero." |
+| `VALIDATION_ERROR` | 400 | Em `errors.paidAt`: "Informe a data do pagamento." / "A data do pagamento não pode ser futura."; em `errors.paidAmount`: "Informe o valor recebido." / "Informe um valor maior que zero." |
 
 ## Telas
 
@@ -154,29 +154,24 @@ Telas:
 
 Os testes usam o relógio fixo de teste (bean `Clock`), como na spec 005.
 
-## Decisões em aberto
+## Decisões
 
-1. **Multa e juros na baixa.** Calcular e sugerir o valor com multa e juros quando o pagamento é
-   em atraso (R-007.5), ou deixar sempre o valor da parcela e o locador soma por conta própria?
-   **Recomendação:** calcular e sugerir, com o link para voltar ao valor da parcela. É o momento em
-   que o locador precisa da conta, e os percentuais já estão no contrato.
-2. **Valor recebido diferente.** Aceitar qualquer valor > 0 e marcar `PAID` (sem saldo devedor),
-   ou tratar valor menor como pagamento parcial, deixando o saldo em aberto?
-   **Recomendação:** aceitar e marcar `PAID`, mostrando a diferença quando for a menos. Pagamento
-   parcial exige várias baixas por parcela, que é o papel da tabela `payments` do v1. Quem recebeu
-   menos pode deixar a parcela em aberto até receber o resto.
-3. **Corrigir uma baixa.** Só "Desfazer pagamento" (e marcar de novo) ou também editar data e
-   valor de uma parcela paga? **Recomendação:** só desfazer; uma tela e uma rota a menos, e o
-   resultado é o mesmo em dois cliques.
-4. **Onde fica o botão.** Na lista de parcelas do contrato ("Recebi"), e também dentro da janela do
-   Pix? **Recomendação:** só na lista por enquanto; o painel (spec 008) deve reaproveitar a mesma
-   janela.
-5. **Fim de semana e feriado.** Vencimento que cai em dia não útil: contar atraso a partir do dia
-   útil seguinte? **Recomendação:** não tratar no v0; contar dias corridos a partir do vencimento.
-   Exige calendário de feriados (nacionais e municipais) e o locador pode ajustar o valor na hora.
-6. **Restrição no banco.** Criar o `check` da R-007.7 (migração V6)? **Recomendação:** sim; custa
-   uma linha e impede parcela paga sem data ou valor, que estragaria painel e Carnê-Leão.
+Respondidas em 2026-12-09 (todas as recomendações aprovadas):
+
+1. Multa e juros calculados e sugeridos na baixa, com o link para o valor da parcela → R-007.4,
+   R-007.5, Telas.
+2. Valor recebido diferente é aceito e a parcela fica `PAID`, sem pagamento parcial; diferença a
+   menos aparece na lista → R-007.4, Telas.
+3. Correção só por "Desfazer pagamento" e nova baixa, sem edição → R-007.6.
+4. Botão "Recebi" só na lista de parcelas do contrato; o painel (spec 008) reaproveita a janela →
+   Telas.
+5. Sem prorrogação por fim de semana ou feriado; atraso em dias corridos → R-007.5.
+6. Restrição `check` no banco (migração V6) → R-007.7.
 
 ## Histórico
 
 - 2026-12-09 — rascunho.
+- 2026-12-09 — decisões respondidas; spec aprovada.
+- 2026-12-09 — implementada; `scripts/validate-spec.sh 007` passa (18 critérios). Cálculo em
+  `charge/AmountDue`. A data futura é recusada por `@PastOrPresent`, que usa o `Clock` da
+  aplicação (`TimeConfig`). A janela pega "hoje" da API (`amount-due` sem data), não do navegador.

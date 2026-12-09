@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>Registrar pagamento — {{ month }}</h2>
+
+<form (submit)="onSubmit(); $event.preventDefault()" novalidate>
+  <mat-dialog-content>
+    <p class="summary">
+      <span class="amount">{{ charge.amount | currency }}</span>
+      Vence em {{ dueDate }}
+    </p>
+
+    @if (today()) {
+      <mat-form-field>
+        <mat-label>Data do pagamento</mat-label>
+        <input
+          matInput
+          type="date"
+          [max]="today()"
+          [formField]="paymentForm.paidAt"
+          (change)="onDateChange()"
+        />
+        <mat-error>{{ paymentForm.paidAt().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Valor recebido</mat-label>
+        <span matTextPrefix>R$&nbsp;</span>
+        <input matInput inputmode="decimal" [formField]="paymentForm.paidAmount" />
+        <mat-error>{{ paymentForm.paidAmount().errors()[0]?.message }}</mat-error>
+      </mat-form-field>
+
+      @if (due(); as d) {
+        @if (lateNotice(d); as notice) {
+          <p class="late">{{ notice }}</p>
+          <button matButton type="button" (click)="useChargeAmount()">
+            Usar valor da parcela ({{ money(charge.amount) }})
+          </button>
+        }
+      }
+    } @else if (!error()) {
+      <p>Carregando…</p>
+    }
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" mat-dialog-close>Cancelar</button>
+    <button matButton="filled" type="submit" [disabled]="!today() || sending()">
+      Confirmar pagamento
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -1,4 +1,5 @@
-import { Charge } from './charge.model';
+import { formatIsoDate } from '../leases/lease-terms';
+import { AmountDue, Charge } from './charge.model';
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -35,4 +36,36 @@ export function chargeComposition(
     parts.push(`IPTU ${money(c.iptuAmount)}`);
   }
   return parts.join(' + ');
+}
+
+/** "Pago com 15 dias de atraso: multa … + juros … (percentuais do contrato)."; null sem atraso. */
+export function lateNotice(
+  due: Pick<AmountDue, 'daysLate' | 'lateFee' | 'interest'>,
+  money: (value: number) => string,
+): string | null {
+  if (due.daysLate <= 0) {
+    return null;
+  }
+  const days = due.daysLate === 1 ? '1 dia' : `${due.daysLate} dias`;
+  return (
+    `Pago com ${days} de atraso: multa ${money(due.lateFee)} + juros ${money(due.interest)} ` +
+    '(percentuais do contrato).'
+  );
+}
+
+/** "Paga em 25/02/2027 — R$ 2.121,60". */
+export function paidSummary(
+  c: Pick<Charge, 'paidAt' | 'paidAmount'>,
+  money: (value: number) => string,
+): string {
+  return `Paga em ${formatIsoDate(c.paidAt ?? '')} — ${money(c.paidAmount ?? 0)}`;
+}
+
+/** "R$ 120,00 a menos que o valor da parcela."; null quando recebeu o valor ou mais. */
+export function paidShortfall(
+  c: Pick<Charge, 'amount' | 'paidAmount'>,
+  money: (value: number) => string,
+): string | null {
+  const missing = Math.round((c.amount - (c.paidAmount ?? 0)) * 100) / 100;
+  return missing > 0 ? `${money(missing)} a menos que o valor da parcela.` : null;
 }
