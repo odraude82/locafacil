@@ -1,0 +1,51 @@
+<header class="page-header">
+  <h1>Parcelas</h1>
+  <a matButton routerLink="/contratos">Voltar para contratos</a>
+</header>
+
+@if (lease.hasValue()) {
+  @let l = lease.value();
+  <p class="subtitle">
+    {{ l.property.title }} · {{ l.tenant.name }} · Aluguel {{ l.rentAmount | currency }}
+  </p>
+}
+
+@if (lease.error() || charges.error()) {
+  <p class="message error" role="alert">
+    Não foi possível carregar as parcelas.
+    <button matButton type="button" (click)="charges.reload()">Tentar de novo</button>
+  </p>
+} @else if (charges.hasValue()) {
+  @let list = charges.value();
+  @if (list.length === 0) {
+    <section class="empty">
+      <p>Nenhuma parcela nos próximos 12 meses.</p>
+    </section>
+  } @else {
+    <ul class="cards">
+      @for (c of list; track c.id) {
+        <li
+          class="card"
+          [class.overdue]="c.overdue"
+          [class.canceled]="c.status === 'CANCELED'"
+          [class.paid]="c.status === 'PAID'"
+        >
+          <div class="info">
+            <h2>{{ formatMonth(c.referenceMonth) }}</h2>
+            <p>Vence em {{ formatDate(c.dueDate) }}</p>
+            <p class="amount">{{ c.amount | currency }}</p>
+            @if (composition(c); as parts) {
+              <p class="meta">{{ parts }}</p>
+            }
+          </div>
+          <span class="situation">{{ situation(c) }}</span>
+        </li>
+      }
+    </ul>
+    <p class="note">
+      Mostrando os próximos 12 meses. As parcelas seguintes são criadas automaticamente.
+    </p>
+  }
+} @else {
+  <p class="loading">Carregando…</p>
+}
