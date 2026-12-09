@@ -38,7 +38,12 @@
               <p class="meta">{{ parts }}</p>
             }
           </div>
-          <span class="situation">{{ situation(c) }}</span>
+          <div class="side">
+            <span class="situation">{{ situation(c) }}</span>
+            @if (c.status === 'PENDING') {
+              <button matButton="tonal" type="button" (click)="openPix(c)">Pix</button>
+            }
+          </div>
         </li>
       }
     </ul>

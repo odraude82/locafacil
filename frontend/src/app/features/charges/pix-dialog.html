@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>Pix — {{ month }}</h2>
+
+<mat-dialog-content>
+  @if (missingKey()) {
+    <p>Cadastre sua chave Pix para gerar o Pix. É para ela que o inquilino vai pagar.</p>
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else if (pix(); as p) {
+    <p class="summary">
+      <span class="amount">{{ p.amount | currency }}</span>
+      Vence em {{ dueDate }}
+    </p>
+    @if (charge.overdue) {
+      <p class="warning">Este Pix tem o valor da parcela, sem multa e juros.</p>
+    }
+    @if (qrCode(); as qr) {
+      <img class="qr" [src]="qr" alt="QR Code do Pix" />
+    }
+    <mat-form-field class="code">
+      <mat-label>Pix copia e cola</mat-label>
+      <textarea matInput readonly rows="4" [value]="p.payload"></textarea>
+    </mat-form-field>
+    <p class="key">Chave Pix: {{ p.pixKey }}</p>
+    @if (copied()) {
+      <p class="copied" role="status">Código copiado.</p>
+    }
+  } @else {
+    <p>Gerando o Pix…</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (missingKey()) {
+    <a matButton="filled" routerLink="/perfil" mat-dialog-close>Meus dados</a>
+  }
+  @if (pix()) {
+    <button matButton="filled" type="button" (click)="copy()">Copiar código</button>
+  }
+  <button matButton type="button" mat-dialog-close>Fechar</button>
+</mat-dialog-actions>
