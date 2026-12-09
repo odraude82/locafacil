@@ -89,8 +89,9 @@ leases        (id, owner_id, property_id, tenant_id, rent_amount, due_day, start
                duration_months, adjustment_index, late_fee_pct, monthly_interest_pct,
                charge_condo, charge_iptu, status [ACTIVE|ENDED], ended_on,
                document_id, portal_token)   -- detalhes em docs/specs/004-contratos.md
-charges       (id, owner_id, lease_id, reference_month, due_date, amount,
-               status [PENDING|PAID|CANCELED], paid_at, paid_amount)
+charges       (id, owner_id, lease_id, reference_month, period_start, period_end, due_date,
+               rent_amount, condo_amount, iptu_amount, amount,
+               status [PENDING|PAID|CANCELED], paid_at, paid_amount)   -- docs/specs/005-parcelas.md
 payments      (id, owner_id, charge_id, amount, paid_at, method, proof_document_id, notes)  -- v1
 adjustments   (id, owner_id, lease_id, applied_on, index, accumulated_pct, old_amount, new_amount)
 documents     (id, owner_id, kind, storage_key, filename, content_type, created_at)

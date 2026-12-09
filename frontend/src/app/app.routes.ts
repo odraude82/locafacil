@@ -69,6 +69,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/leases/lease-form').then((m) => m.LeaseForm),
       },
       {
+        path: 'contratos/:id/parcelas',
+        title: 'Parcelas · LocaFácil',
+        loadComponent: () => import('./features/charges/lease-charges').then((m) => m.LeaseCharges),
+      },
+      {
         path: 'contratos/:id',
         title: 'Editar contrato · LocaFácil',
         loadComponent: () => import('./features/leases/lease-form').then((m) => m.LeaseForm),

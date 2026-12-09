@@ -49,7 +49,11 @@
               }
             </p>
           </div>
-          @if (l.status === 'ACTIVE') {
+          @if (l.status === 'ENDED') {
+            <div class="actions">
+              <a matButton [routerLink]="['/contratos', l.id, 'parcelas']">Parcelas</a>
+            </div>
+          } @else {
             @if (ending() === l.id) {
               <div class="end-form">
                 <mat-form-field>
@@ -68,6 +72,7 @@
               </div>
             } @else {
               <div class="actions">
+                <a matButton [routerLink]="['/contratos', l.id, 'parcelas']">Parcelas</a>
                 <a matButton [routerLink]="['/contratos', l.id]">Editar</a>
                 <button matButton type="button" (click)="startEnding(l)">Encerrar</button>
               </div>

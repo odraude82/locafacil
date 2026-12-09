@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,11 +26,15 @@ public class LeaseService {
 
 	private final Clock clock;
 
-	LeaseService(LeaseRepository leases, PropertyRepository properties, TenantRepository tenants, Clock clock) {
+	private final ApplicationEventPublisher events;
+
+	LeaseService(LeaseRepository leases, PropertyRepository properties, TenantRepository tenants, Clock clock,
+			ApplicationEventPublisher events) {
 		this.leases = leases;
 		this.properties = properties;
 		this.tenants = tenants;
 		this.clock = clock;
+		this.events = events;
 	}
 
 	@Transactional(readOnly = true)
@@ -66,13 +71,16 @@ public class LeaseService {
 		}
 		var lease = new Lease(ownerId, property, tenant, clock.instant());
 		lease.update(request);
-		return LeaseResponse.from(leases.save(lease));
+		var saved = leases.save(lease);
+		events.publishEvent(new LeaseEvents.LeaseSaved(saved.getId()));
+		return LeaseResponse.from(saved);
 	}
 
 	@Transactional
 	public LeaseResponse update(long ownerId, long id, LeaseRequest request) {
 		var lease = loadActive(ownerId, id);
 		lease.update(request);
+		events.publishEvent(new LeaseEvents.LeaseSaved(lease.getId()));
 		return LeaseResponse.from(lease);
 	}
 
@@ -84,6 +92,7 @@ public class LeaseService {
 					"A data de encerramento não pode ser anterior ao início do contrato.");
 		}
 		lease.end(endedOn);
+		events.publishEvent(new LeaseEvents.LeaseEnded(lease.getId()));
 		return LeaseResponse.from(lease);
 	}
 

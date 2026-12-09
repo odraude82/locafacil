@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 /**
  * Toda consulta recebe o ownerId do locador autenticado: nunca buscar contrato só pelo id.
@@ -18,5 +19,12 @@ public interface LeaseRepository extends JpaRepository<Lease, Long> {
 	List<Lease> findAllByOwnerIdAndStatusOrderByStartDateDescIdDesc(Long ownerId, LeaseStatus status);
 
 	boolean existsByPropertyIdAndStatus(Long propertyId, LeaseStatus status);
+
+	@EntityGraph(attributePaths = { "property", "tenant" })
+	Optional<Lease> findByPropertyIdAndStatus(Long propertyId, LeaseStatus status);
+
+	/** Só para o job diário, que roda para todos os locadores (sem sessão). */
+	@Query("select l.id from Lease l where l.status = :status order by l.id")
+	List<Long> findIdsByStatus(LeaseStatus status);
 
 }
