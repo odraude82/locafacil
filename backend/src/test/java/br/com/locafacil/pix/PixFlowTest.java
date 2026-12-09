@@ -81,13 +81,18 @@ class PixFlowTest {
 		MockHttpSession ana = ownerWithPixKey("Ana Souza");
 		long chargeId = firstChargeOf(ana);
 
-		for (String status : List.of("PAID", "CANCELED")) {
-			jdbc.update("update charges set status = ? where id = ?", status, chargeId);
-			assertThat(pix(ana, chargeId)).hasStatus(HttpStatus.CONFLICT)
-				.bodyJson()
-				.extractingPath("$.code")
-				.isEqualTo("CHARGE_NOT_PENDING");
-		}
+		jdbc.update("update charges set status = 'PAID', paid_at = date '2026-12-08', paid_amount = 1920 where id = ?",
+				chargeId);
+		assertThat(pix(ana, chargeId)).hasStatus(HttpStatus.CONFLICT)
+			.bodyJson()
+			.extractingPath("$.code")
+			.isEqualTo("CHARGE_NOT_PENDING");
+
+		jdbc.update("update charges set status = 'CANCELED', paid_at = null, paid_amount = null where id = ?", chargeId);
+		assertThat(pix(ana, chargeId)).hasStatus(HttpStatus.CONFLICT)
+			.bodyJson()
+			.extractingPath("$.code")
+			.isEqualTo("CHARGE_NOT_PENDING");
 	}
 
 	@Test

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -47,6 +48,49 @@ public class ChargeService {
 			.stream()
 			.map(c -> ChargeResponse.from(c, today))
 			.toList();
+	}
+
+	/** Valor da parcela com multa e juros se paga em {@code date}, padrão hoje (R-007.5). */
+	@Transactional(readOnly = true)
+	public AmountDue amountDue(long ownerId, long chargeId, @Nullable LocalDate date) {
+		Charge charge = loadPending(ownerId, chargeId);
+		Lease lease = leases.findByIdAndOwnerId(charge.getLeaseId(), ownerId).orElseThrow();
+		return AmountDue.of(charge.getAmount(), charge.getDueDate(), date == null ? LocalDate.now(clock) : date,
+				lease.getLateFeePct(), lease.getMonthlyInterestPct());
+	}
+
+	/** Baixa manual: qualquer valor recebido marca a parcela como paga (R-007.1 a R-007.4). */
+	@Transactional
+	public ChargeResponse pay(long ownerId, long chargeId, PaymentRequest payment) {
+		Charge charge = loadPending(ownerId, chargeId);
+		charge.pay(payment.paidAt(), payment.paidAmount());
+		return ChargeResponse.from(charge, LocalDate.now(clock));
+	}
+
+	/** Volta a parcela paga para em aberto, com o mesmo valor e vencimento (R-007.6). */
+	@Transactional
+	public ChargeResponse undoPayment(long ownerId, long chargeId) {
+		Charge charge = load(ownerId, chargeId);
+		if (charge.getStatus() != ChargeStatus.PAID) {
+			throw new BusinessException(HttpStatus.CONFLICT, "CHARGE_NOT_PAID", "Esta parcela não está paga.");
+		}
+		charge.undoPayment();
+		return ChargeResponse.from(charge, LocalDate.now(clock));
+	}
+
+	private Charge load(long ownerId, long chargeId) {
+		// Parcela de outro locador: 404, como se não existisse (R-007.8).
+		return charges.findByIdAndOwnerId(chargeId, ownerId)
+			.orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "CHARGE_NOT_FOUND",
+					"Parcela não encontrada."));
+	}
+
+	private Charge loadPending(long ownerId, long chargeId) {
+		Charge charge = load(ownerId, chargeId);
+		if (charge.getStatus() != ChargeStatus.PENDING) {
+			throw new BusinessException(HttpStatus.CONFLICT, "CHARGE_NOT_PENDING", "Esta parcela não está em aberto.");
+		}
+		return charge;
 	}
 
 	/**

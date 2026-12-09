@@ -16,6 +16,12 @@
     <button matButton type="button" (click)="charges.reload()">Tentar de novo</button>
   </p>
 } @else if (charges.hasValue()) {
+  @if (notice()) {
+    <p class="message success" role="status">{{ notice() }}</p>
+  }
+  @if (actionError()) {
+    <p class="message error" role="alert">{{ actionError() }}</p>
+  }
   @let list = charges.value();
   @if (list.length === 0) {
     <section class="empty">
@@ -37,11 +43,31 @@
             @if (composition(c); as parts) {
               <p class="meta">{{ parts }}</p>
             }
+            @if (c.status === 'PAID') {
+              <p class="paid-info">{{ paidSummary(c) }}</p>
+              @if (paidShortfall(c); as shortfall) {
+                <p class="meta">{{ shortfall }}</p>
+              }
+            }
           </div>
           <div class="side">
             <span class="situation">{{ situation(c) }}</span>
             @if (c.status === 'PENDING') {
               <button matButton="tonal" type="button" (click)="openPix(c)">Pix</button>
+              <button matButton="filled" type="button" (click)="openPayment(c)">Recebi</button>
+            }
+            @if (c.status === 'PAID') {
+              @if (undoing() === c.id) {
+                <div class="undo">
+                  <span>A parcela volta a ficar em aberto.</span>
+                  <button matButton="filled" type="button" (click)="confirmUndo(c)">
+                    Confirmar
+                  </button>
+                  <button matButton type="button" (click)="undoing.set(null)">Cancelar</button>
+                </div>
+              } @else {
+                <button matButton type="button" (click)="startUndo(c)">Desfazer pagamento</button>
+              }
             }
           </div>
         </li>

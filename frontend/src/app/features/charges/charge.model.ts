@@ -17,3 +17,18 @@ export interface Charge {
   paidAt: string | null;
   paidAmount: number | null;
 }
+
+/** Valor da parcela se paga em `date`, com multa e juros do contrato (spec 007, R-007.5). */
+export interface AmountDue {
+  date: string;
+  daysLate: number;
+  amount: number;
+  lateFee: number;
+  interest: number;
+  total: number;
+}
+
+export interface PaymentRequest {
+  paidAt: string;
+  paidAmount: number;
+}
