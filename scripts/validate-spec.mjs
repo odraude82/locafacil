@@ -83,6 +83,15 @@ const layers = [
 
 console.log(`\n=== Spec ${specFile}: ${criteria.length} critérios de aceite ===\n`);
 let ok = true;
+let skipped = 0;
+// Com --skip-e2e, os testes de tela não rodam: procura os ids nos arquivos para não marcar "sem teste".
+const e2eDir = join(root, 'frontend/e2e');
+const e2eSource = skipE2e
+  ? readdirSync(e2eDir)
+      .filter((f) => f.endsWith('.e2e.ts'))
+      .map((f) => readFileSync(join(e2eDir, f), 'utf8'))
+      .join('\n')
+  : '';
 // Falhou sem relatório = os testes nem rodaram (ex.: erro de compilação). Não é "sem teste".
 for (const [layer, cases, exit] of layers) {
   if (exit !== 0 && cases.length === 0) {
@@ -95,14 +104,26 @@ for (const id of criteria) {
   const found = layers.flatMap(([layer, cases]) =>
     cases.filter((c) => re.test(c.name)).map((c) => ({ layer, ...c })),
   );
-  const passed = found.length > 0 && found.every((c) => c.status === 'passou');
+  const hasSkippedE2e = skipE2e && new RegExp(`['"\`]${id.replace('.', '\\.')}:`).test(e2eSource);
+  const anyFailed = found.some((c) => c.status !== 'passou');
+  const passed = !anyFailed && (found.length > 0 || hasSkippedE2e);
   ok &&= passed;
-  const icon = found.length === 0 ? '⚪' : passed ? '✅' : '❌';
-  const detail = found.length === 0 ? 'sem teste' : found.map((c) => `${c.layer}: ${c.status}`).join(', ');
+  if (hasSkippedE2e) {
+    skipped++;
+  }
+  const icon = anyFailed ? '❌' : found.length === 0 && hasSkippedE2e ? '⏭️ ' : passed ? '✅' : '⚪';
+  const details = found.map((c) => `${c.layer}: ${c.status}`);
+  if (hasSkippedE2e) {
+    details.push('tela: pulado');
+  }
+  const detail = details.length === 0 ? 'sem teste' : details.join(', ');
   console.log(`${icon} ${id}  (${detail})`);
 }
-if (skipE2e) {
-  console.log('\n(testes de tela não rodaram: --skip-e2e)');
+if (!ok) {
+  console.log('\nSpec NÃO validada.');
+} else if (skipped > 0) {
+  console.log(`\nSpec validada sem as telas: ${skipped} critério(s) com teste de tela não rodaram (--skip-e2e).`);
+} else {
+  console.log('\nSpec validada: todos os critérios têm teste e passaram.');
 }
-console.log(ok ? '\nSpec validada: todos os critérios têm teste e passaram.' : '\nSpec NÃO validada.');
 process.exit(ok ? 0 : 1);
