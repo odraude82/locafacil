@@ -60,3 +60,43 @@ export function createProperty(page: Page, nickname = 'Apto Centro'): Promise<{ 
 export function createTenant(page: Page, name = 'Carlos Pereira'): Promise<{ id: number }> {
   return apiPost(page, '/api/v1/tenants', { name });
 }
+
+/** Cadastra a chave Pix do locador logado (celular). */
+export async function setPixKey(page: Page, name = 'Ana Souza'): Promise<void> {
+  const xsrf = (await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN');
+  const response = await page.request.put('/api/v1/owners/me', {
+    data: { name, pixKeyType: 'PHONE', pixKey: '(11) 98765-4321' },
+    headers: { 'X-XSRF-TOKEN': xsrf!.value },
+  });
+  expect(response.ok(), await response.text()).toBeTruthy();
+}
+
+/** Imóvel, inquilino e contrato que começa hoje (a 1ª parcela vence no mês que vem). */
+export async function leaseStartingToday(
+  page: Page,
+  options: { condo?: number; chargeCondo?: boolean } = {},
+): Promise<number> {
+  const property = await apiPost(page, '/api/v1/properties', {
+    nickname: 'Apto Centro',
+    type: 'APARTMENT',
+    street: 'Rua das Flores',
+    number: '120',
+    city: 'Campinas',
+    state: 'SP',
+    condoAmount: options.condo ?? null,
+  });
+  const tenant = await createTenant(page, 'Carlos Pereira');
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const lease = await apiPost(page, '/api/v1/leases', {
+    propertyId: property.id,
+    tenantId: tenant.id,
+    rentAmount: 1500,
+    dueDay: 10,
+    startDate: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    durationMonths: 30,
+    adjustmentIndex: 'IPCA',
+    chargeCondo: options.chargeCondo ?? false,
+  });
+  return lease.id;
+}

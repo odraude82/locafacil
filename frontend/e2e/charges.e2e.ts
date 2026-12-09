@@ -1,40 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-import { apiPost, createTenant, signedInOwner } from './support';
+import { leaseStartingToday, signedInOwner } from './support';
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-
-/** Contrato que começa hoje: a primeira parcela é a deste mês e vence no mês que vem. */
-async function leaseStartingToday(
-  page: Parameters<typeof signedInOwner>[0],
-  options: { condo?: number; chargeCondo?: boolean } = {},
-): Promise<number> {
-  const property = await apiPost(page, '/api/v1/properties', {
-    nickname: 'Apto Centro',
-    type: 'APARTMENT',
-    street: 'Rua das Flores',
-    number: '120',
-    city: 'Campinas',
-    state: 'SP',
-    condoAmount: options.condo ?? null,
-  });
-  const tenant = await createTenant(page, 'Carlos Pereira');
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
-    now.getDate(),
-  ).padStart(2, '0')}`;
-  const lease = await apiPost(page, '/api/v1/leases', {
-    propertyId: property.id,
-    tenantId: tenant.id,
-    rentAmount: 1500,
-    dueDay: 10,
-    startDate: today,
-    durationMonths: 30,
-    adjustmentIndex: 'IPCA',
-    chargeCondo: options.chargeCondo ?? false,
-  });
-  return lease.id;
-}
 
 test.describe('Parcelas (spec 005)', () => {
   test('CA-005.15: abre as parcelas do contrato pela lista', async ({ page }) => {
