@@ -4,16 +4,23 @@
 // Learn more about theming and how to use it for your application's
 // custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
+@use './theme-colors' as brand;
 
 html {
   height: 100%;
+
+  // Cores da marca zéAluguel (logo e destaques fora dos componentes do Material).
+  --brand-blue: #2155d9;
+  --brand-navy: #0f2a5f;
+  --brand-font: 'Plus Jakarta Sans', system-ui, sans-serif;
+
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: brand.$primary-palette,
+        tertiary: brand.$tertiary-palette,
       ),
-      typography: Roboto,
+      typography: 'Plus Jakarta Sans',
       density: 0,
     )
   );

@@ -15,10 +15,11 @@ import { Router, RouterLink } from '@angular/router';
 
 import { toApiError } from '../../core/api-error';
 import { AuthStore } from '../../core/auth/auth-store';
+import { Logo } from '../../layout/logo';
 
 @Component({
   selector: 'app-signup',
-  imports: [FormField, MatButtonModule, MatFormFieldModule, MatInputModule, RouterLink],
+  imports: [FormField, Logo, MatButtonModule, MatFormFieldModule, MatInputModule, RouterLink],
   templateUrl: './signup.html',
   styleUrl: './auth-page.scss',
 })
