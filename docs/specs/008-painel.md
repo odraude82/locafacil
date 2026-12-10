@@ -1,6 +1,6 @@
 # Spec 008 — Painel (recebido no mês, em atraso, próximos vencimentos)
 
-- **Status:** Aprovada
+- **Status:** Implementada
 - **Item do escopo:** v0, item 8 do `AGENTS.md`
 - **Depende de:** 005 — parcelas; 006 — Pix; 007 — baixa manual
 - **É base para:** v1 — lembretes, botão "cobrar no WhatsApp", card da reforma tributária
@@ -159,3 +159,7 @@ Respondidas em 2026-12-10 (todas as recomendações aprovadas):
 
 - 2026-12-10 — rascunho.
 - 2026-12-10 — decisões respondidas; spec aprovada.
+- 2026-12-10 — implementada; `scripts/validate-spec.sh 008` passa (11 critérios). Pacote `dashboard`
+  no backend; somas em Java sobre as parcelas do locador (volume pequeno), sem índice novo. Na tela,
+  o painel também aparece sem contrato ativo quando ainda há algo a mostrar de contrato encerrado
+  (parcela em atraso, por exemplo); o total dos "Próximos 30 dias" é somado na tela.

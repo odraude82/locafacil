@@ -1,5 +1,6 @@
 package br.com.locafacil.lease;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +18,9 @@ public interface LeaseRepository extends JpaRepository<Lease, Long> {
 
 	@EntityGraph(attributePaths = { "property", "tenant" })
 	List<Lease> findAllByOwnerIdAndStatusOrderByStartDateDescIdDesc(Long ownerId, LeaseStatus status);
+
+	@EntityGraph(attributePaths = { "property", "tenant" })
+	List<Lease> findAllByOwnerIdAndIdIn(Long ownerId, Collection<Long> ids);
 
 	boolean existsByPropertyIdAndStatus(Long propertyId, LeaseStatus status);
 
