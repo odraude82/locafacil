@@ -18,6 +18,14 @@ export interface Lease {
   chargeIptu: boolean;
   status: LeaseStatus;
   endedOn: string | null;
+  /** PDF do contrato, só os metadados (spec 004b). */
+  document: LeaseDocument | null;
+}
+
+export interface LeaseDocument {
+  filename: string;
+  sizeBytes: number;
+  uploadedAt: string;
 }
 
 export interface LeaseRequest {

@@ -67,7 +67,7 @@ módulo para imobiliárias, DIMOB.
 
 - **Monolito modular**, pacotes por funcionalidade (não por camada):
   `auth`, `owner`, `property`, `tenant`, `lease`, `charge`, `pix`, `payment`, `adjustment`,
-  `notification`, `report`, `tenantportal`, `dashboard`, `shared`.
+  `notification`, `report`, `tenantportal`, `dashboard`, `document`, `shared`.
 - API REST JSON sob `/api/v1`. Portal do inquilino sob `/api/v1/portal/{token}`.
 - **Multi-tenant por `owner_id`:** toda entidade de negócio pertence a um locador. Toda consulta
   filtra por `owner_id` do usuário autenticado — nunca confiar em IDs vindos do cliente sem
@@ -94,7 +94,8 @@ charges       (id, owner_id, lease_id, reference_month, period_start, period_end
                status [PENDING|PAID|CANCELED], paid_at, paid_amount)   -- docs/specs/005-parcelas.md
 payments      (id, owner_id, charge_id, amount, paid_at, method, proof_document_id, notes)  -- v1
 adjustments   (id, owner_id, lease_id, applied_on, index, accumulated_pct, old_amount, new_amount)
-documents     (id, owner_id, kind, storage_key, filename, content_type, created_at)
+documents     (id, owner_id, kind, filename, content_type, size_bytes, created_at)
+document_contents (document_id, content bytea)   -- arquivo no Postgres; docs/specs/004b-pdf-contrato.md
 ```
 
 ## Regras de negócio

@@ -14,6 +14,11 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+  # PDF do contrato: até 10 MB (spec 004b, R-004b.3); o padrão do Spring é 1 MB.
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
 server:
   servlet:
     session:

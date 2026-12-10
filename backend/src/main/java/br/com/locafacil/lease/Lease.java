@@ -7,6 +7,7 @@ import java.time.LocalDate;
 
 import org.jspecify.annotations.Nullable;
 
+import br.com.locafacil.document.Document;
 import br.com.locafacil.property.Property;
 import br.com.locafacil.tenant.Tenant;
 import jakarta.persistence.Column;
@@ -76,6 +77,11 @@ public class Lease {
 	@Column(name = "ended_on")
 	private @Nullable LocalDate endedOn;
 
+	/** PDF do contrato, opcional (spec 004b). */
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "document_id")
+	private @Nullable Document document;
+
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -109,6 +115,13 @@ public class Lease {
 	void end(LocalDate endedOn) {
 		this.status = LeaseStatus.ENDED;
 		this.endedOn = endedOn;
+	}
+
+	/** Troca o PDF (ou tira, com null) e devolve o anterior, para ser apagado (R-004b.5). */
+	@Nullable Document replaceDocument(@Nullable Document document) {
+		Document previous = this.document;
+		this.document = document;
+		return previous;
 	}
 
 	public LocalDate getEndDate() {
@@ -173,6 +186,10 @@ public class Lease {
 
 	public @Nullable LocalDate getEndedOn() {
 		return endedOn;
+	}
+
+	public @Nullable Document getDocument() {
+		return document;
 	}
 
 }

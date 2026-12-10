@@ -44,3 +44,31 @@
 .day {
   flex: 0 1 220px;
 }
+
+.pdf {
+  margin-bottom: 16px;
+
+  p {
+    margin: 4px 0;
+  }
+
+  .file {
+    font: var(--mat-sys-body-large);
+  }
+
+  .hint {
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-small);
+  }
+
+  .file-error {
+    color: var(--mat-sys-error);
+  }
+}
+
+.file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}

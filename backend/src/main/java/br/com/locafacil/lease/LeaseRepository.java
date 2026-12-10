@@ -13,10 +13,10 @@ import org.springframework.data.jpa.repository.Query;
  */
 public interface LeaseRepository extends JpaRepository<Lease, Long> {
 
-	@EntityGraph(attributePaths = { "property", "tenant" })
+	@EntityGraph(attributePaths = { "property", "tenant", "document" })
 	Optional<Lease> findByIdAndOwnerId(Long id, Long ownerId);
 
-	@EntityGraph(attributePaths = { "property", "tenant" })
+	@EntityGraph(attributePaths = { "property", "tenant", "document" })
 	List<Lease> findAllByOwnerIdAndStatusOrderByStartDateDescIdDesc(Long ownerId, LeaseStatus status);
 
 	@EntityGraph(attributePaths = { "property", "tenant" })

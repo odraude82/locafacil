@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
 import { toApiError } from '../../core/api-error';
 import { ADJUSTMENT_INDEX_LABELS, Lease, LeaseStatus } from './lease.model';
 import { formatIsoDate, todayIso } from './lease-terms';
-import { LeasesData } from './leases-data';
+import { LeasesData, leaseDocumentUrl } from './leases-data';
 
 @Component({
   selector: 'app-lease-list',
@@ -36,6 +36,7 @@ export class LeaseList {
   protected readonly endedOn = signal('');
   protected readonly indexLabels = ADJUSTMENT_INDEX_LABELS;
   protected readonly formatDate = formatIsoDate;
+  protected readonly documentUrl = leaseDocumentUrl;
 
   protected startEnding(lease: Lease): void {
     this.actionError.set('');

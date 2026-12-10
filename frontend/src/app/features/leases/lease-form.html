@@ -132,6 +132,46 @@
       <mat-checkbox [formField]="leaseForm.chargeIptu">Cobrar o IPTU junto</mat-checkbox>
     </div>
 
+    <h2>Contrato assinado (PDF)</h2>
+    <section class="pdf" aria-label="Contrato assinado (PDF)">
+      <input
+        #fileInput
+        type="file"
+        accept="application/pdf,.pdf"
+        hidden
+        aria-label="Arquivo do contrato (PDF)"
+        (change)="onFileChosen($event)"
+      />
+      @if (pendingFile(); as file) {
+        <p class="file">{{ file.name }} · {{ fileSize(file.size) }}</p>
+        <div class="file-actions">
+          <button matButton type="button" (click)="chooseFile()">Trocar</button>
+          <button matButton type="button" (click)="removeFile()">Remover</button>
+        </div>
+      } @else if (currentDocument(); as doc) {
+        <p class="file">{{ doc.filename }} · {{ fileSize(doc.sizeBytes) }}</p>
+        @if (confirmingRemove()) {
+          <div class="file-actions">
+            <span>O PDF será apagado.</span>
+            <button matButton="filled" type="button" (click)="confirmRemove()">Confirmar</button>
+            <button matButton type="button" (click)="confirmingRemove.set(false)">Cancelar</button>
+          </div>
+        } @else {
+          <div class="file-actions">
+            <a matButton [href]="documentUrl(lease()!.id)" target="_blank" rel="noopener">Ver</a>
+            <button matButton type="button" (click)="chooseFile()">Trocar</button>
+            <button matButton type="button" (click)="removeFile()">Remover</button>
+          </div>
+        }
+      } @else {
+        <button matButton="tonal" type="button" (click)="chooseFile()">Escolher PDF</button>
+        <p class="hint">Opcional. PDF de até 10 MB.</p>
+      }
+      @if (fileError()) {
+        <p class="file-error" role="alert">{{ fileError() }}</p>
+      }
+    </section>
+
     <div class="buttons">
       <button matButton="filled" type="submit" [disabled]="sending()">
         {{ sending() ? 'Salvando…' : 'Salvar' }}
