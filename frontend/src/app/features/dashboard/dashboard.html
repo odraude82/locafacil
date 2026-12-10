@@ -1,0 +1,80 @@
+@if (dashboard.error()) {
+  <p class="message error" role="alert">
+    Não foi possível carregar o painel.
+    <button matButton type="button" (click)="dashboard.reload()">Tentar de novo</button>
+  </p>
+} @else if (dashboard.hasValue() && visible()) {
+  @let d = dashboard.value();
+  <section class="dashboard" aria-label="Painel">
+    <div class="summary">
+      <article class="tile">
+        <h2>Recebido em {{ monthName(d.received.month) }}</h2>
+        <p class="value">{{ d.received.total | currency }}</p>
+        <p>{{ plural(d.received.count, 'pagamento', 'pagamentos') }}</p>
+      </article>
+      <article class="tile" [class.alert]="d.overdue.count > 0">
+        <h2>Em atraso</h2>
+        <p class="value">{{ d.overdue.total | currency }}</p>
+        <p>{{ plural(d.overdue.count, 'parcela', 'parcelas') }}</p>
+      </article>
+      <article class="tile">
+        <h2>Próximos 30 dias</h2>
+        <p class="value">{{ sum(d.upcoming.charges) | currency }}</p>
+        <p>{{ plural(d.upcoming.charges.length, 'parcela', 'parcelas') }}</p>
+      </article>
+    </div>
+
+    @if (notice()) {
+      <p class="message success" role="status">{{ notice() }}</p>
+    }
+
+    <h2 class="list-title">Em atraso</h2>
+    @if (d.overdue.charges.length === 0) {
+      <p class="empty-list">Nenhuma parcela em atraso.</p>
+    } @else {
+      <ul class="cards" aria-label="Parcelas em atraso">
+        @for (c of d.overdue.charges; track c.id) {
+          <ng-container
+            [ngTemplateOutlet]="chargeCard"
+            [ngTemplateOutletContext]="{ $implicit: c }"
+          />
+        }
+      </ul>
+    }
+
+    <h2 class="list-title">Próximos vencimentos</h2>
+    @if (d.upcoming.charges.length === 0) {
+      <p class="empty-list">Nenhuma parcela vence nos próximos 30 dias.</p>
+    } @else {
+      <ul class="cards" aria-label="Próximos vencimentos">
+        @for (c of d.upcoming.charges; track c.id) {
+          <ng-container
+            [ngTemplateOutlet]="chargeCard"
+            [ngTemplateOutletContext]="{ $implicit: c }"
+          />
+        }
+      </ul>
+    }
+  </section>
+}
+
+<ng-template #chargeCard let-c>
+  <li class="card" [class.overdue]="c.overdue">
+    <div class="info">
+      <h3>
+        <a [routerLink]="['/contratos', c.leaseId, 'parcelas']">
+          {{ c.propertyLabel }} · {{ c.tenantName }}
+        </a>
+      </h3>
+      <p>{{ formatMonth(c.referenceMonth) }} · vence em {{ formatDate(c.dueDate) }}</p>
+      <p class="amount">{{ c.amount | currency }}</p>
+      @if (c.daysLate) {
+        <p class="late">{{ daysLateText(c.daysLate) }}</p>
+      }
+    </div>
+    <div class="side">
+      <button matButton="tonal" type="button" (click)="openPix(c)">Pix</button>
+      <button matButton="filled" type="button" (click)="openPayment(c)">Recebi</button>
+    </div>
+  </li>
+</ng-template>
