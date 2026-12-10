@@ -12,8 +12,8 @@ import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const [specArg, ...flags] = process.argv.slice(2);
-if (!/^\d{3}$/.test(specArg ?? '')) {
-  console.error('Uso: scripts/validate-spec.sh <NNN> [--skip-e2e]   ex.: scripts/validate-spec.sh 004');
+if (!/^\d{3}[a-z]?$/.test(specArg ?? '')) {
+  console.error('Uso: scripts/validate-spec.sh <NNN> [--skip-e2e]   ex.: scripts/validate-spec.sh 004 ou 004b');
   process.exit(2);
 }
 const skipE2e = flags.includes('--skip-e2e');
