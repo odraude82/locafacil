@@ -4,11 +4,16 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.locafacil.document.Document;
+import br.com.locafacil.document.DocumentKind;
+import br.com.locafacil.document.DocumentService;
+import br.com.locafacil.lease.LeaseDtos.DocumentSummary;
 import br.com.locafacil.lease.LeaseDtos.LeaseRequest;
 import br.com.locafacil.lease.LeaseDtos.LeaseResponse;
 import br.com.locafacil.property.PropertyRepository;
@@ -28,8 +33,11 @@ public class LeaseService {
 
 	private final ApplicationEventPublisher events;
 
+	private final DocumentService documents;
+
 	LeaseService(LeaseRepository leases, PropertyRepository properties, TenantRepository tenants, Clock clock,
-			ApplicationEventPublisher events) {
+			ApplicationEventPublisher events, DocumentService documents) {
+		this.documents = documents;
 		this.leases = leases;
 		this.properties = properties;
 		this.tenants = tenants;
@@ -94,6 +102,48 @@ public class LeaseService {
 		lease.end(endedOn);
 		events.publishEvent(new LeaseEvents.LeaseEnded(lease.getId()));
 		return LeaseResponse.from(lease);
+	}
+
+	/**
+	 * Grava o PDF do contrato, ativo ou encerrado, e apaga o anterior na mesma transação (R-004b.5 a
+	 * R-004b.7).
+	 */
+	@Transactional
+	public DocumentSummary uploadDocument(long ownerId, long id, @Nullable String filename,
+			byte @Nullable [] content) {
+		var lease = load(ownerId, id);
+		Document document = documents.storePdf(ownerId, DocumentKind.LEASE_CONTRACT, filename, content,
+				"contrato.pdf");
+		Document previous = lease.replaceDocument(document);
+		if (previous != null) {
+			documents.delete(previous);
+		}
+		return DocumentSummary.from(document);
+	}
+
+	public record DocumentFile(String filename, String contentType, byte[] content) {
+	}
+
+	@Transactional(readOnly = true)
+	public DocumentFile document(long ownerId, long id) {
+		Document document = documentOf(load(ownerId, id));
+		return new DocumentFile(document.getFilename(), document.getContentType(), documents.content(document));
+	}
+
+	@Transactional
+	public void removeDocument(long ownerId, long id) {
+		var lease = load(ownerId, id);
+		Document document = documentOf(lease);
+		lease.replaceDocument(null);
+		documents.delete(document);
+	}
+
+	private static Document documentOf(Lease lease) {
+		Document document = lease.getDocument();
+		if (document == null) {
+			throw new BusinessException(HttpStatus.NOT_FOUND, "DOCUMENT_NOT_FOUND", "Este contrato não tem PDF.");
+		}
+		return document;
 	}
 
 	private Lease loadActive(long ownerId, long id) {

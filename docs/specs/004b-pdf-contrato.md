@@ -1,6 +1,6 @@
 # Spec 004b — PDF do contrato
 
-- **Status:** Aprovada
+- **Status:** Implementada
 - **Item do escopo:** v0, item 4 do `AGENTS.md` (parte "upload do PDF", adiada na spec 004)
 - **Depende de:** 004 — contratos
 - **É base para:** v1 — portal do inquilino (download do contrato) e comprovantes de pagamento
@@ -70,7 +70,8 @@ Tabela `document_contents` (o arquivo em si):
 | `document_id` | `bigint` PK, FK `documents` | sim | `on delete cascade` |
 | `content` | `bytea` | sim | |
 
-Em `leases`: `document_id bigint` FK `documents`, opcional (já previsto no `AGENTS.md`).
+Em `leases`: `document_id bigint` FK `documents`, opcional (já previsto no `AGENTS.md`), com índice
+único (um arquivo não serve a dois contratos).
 
 A coluna `storage_key` do modelo do `AGENTS.md` não entra agora: ela só faz sentido quando os
 arquivos saírem do banco, e entra com essa mudança.
@@ -117,6 +118,8 @@ Erros:
   - **edição:** o PDF é enviado (ou removido) junto com "Salvar".
   - "Remover" num PDF já enviado pede confirmação: "O PDF será apagado."
 - **Lista de contratos:** contrato com PDF ganha a ação "Ver PDF", que abre o arquivo em nova aba.
+- **Contrato encerrado:** o formulário continua bloqueado (spec 004), então na tela só há "Ver PDF";
+  enviar, trocar e remover ficam disponíveis pela API (R-004b.6) até alguma tela precisar.
 
 ## Critérios de aceite
 
@@ -171,3 +174,7 @@ Respondidas em 2026-12-10 (todas as recomendações aprovadas):
 
 - 2026-12-10 — rascunho.
 - 2026-12-10 — decisões respondidas; spec aprovada.
+- 2026-12-10 — implementada; `scripts/validate-spec.sh 004b` passa (13 critérios). Pacote `document`
+  (`DocumentService` valida e grava; o contrato só guarda a referência). Arquivo acima do limite do
+  multipart também responde `DOCUMENT_TOO_LARGE`. A tela confere tamanho e cabeçalho `%PDF-` antes de
+  enviar. Contrato encerrado: só "Ver PDF" na tela (ver Telas).

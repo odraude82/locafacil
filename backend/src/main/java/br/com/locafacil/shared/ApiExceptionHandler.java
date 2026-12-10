@@ -13,7 +13,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import br.com.locafacil.document.DocumentService;
 
 @RestControllerAdvice
 class ApiExceptionHandler extends ResponseEntityExceptionHandler {
@@ -34,6 +37,16 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		problem.setProperty("code", "VALIDATION_ERROR");
 		problem.setProperty("errors", errors);
 		return handleExceptionInternal(ex, problem, headers, HttpStatus.BAD_REQUEST, request);
+	}
+
+	/** Arquivo acima do limite do multipart: mesma resposta do limite do documento (spec 004b). */
+	@Override
+	protected @Nullable ResponseEntity<Object> handleMaxUploadSizeExceededException(
+			MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		var tooLarge = DocumentService.tooLarge();
+		var problem = ProblemDetail.forStatusAndDetail(tooLarge.status(), tooLarge.getMessage());
+		problem.setProperty("code", tooLarge.code());
+		return handleExceptionInternal(ex, problem, headers, tooLarge.status(), request);
 	}
 
 }
