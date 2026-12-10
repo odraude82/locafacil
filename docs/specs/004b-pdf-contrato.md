@@ -1,6 +1,6 @@
 # Spec 004b — PDF do contrato
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Item do escopo:** v0, item 4 do `AGENTS.md` (parte "upload do PDF", adiada na spec 004)
 - **Depende de:** 004 — contratos
 - **É base para:** v1 — portal do inquilino (download do contrato) e comprovantes de pagamento
@@ -155,29 +155,19 @@ Telas:
 - **CA-004b.13** — Se o envio do PDF falhar depois de criar o contrato, o contrato fica salvo e o
   formulário abre em edição com "O contrato foi salvo, mas o PDF não foi enviado: …".
 
-## Decisões em aberto
+## Decisões
 
-1. **Onde guardar os arquivos?** No próprio Postgres, em S3/R2 ou no disco do servidor.
-   **Recomendação:** Postgres, coluna `bytea` em tabela separada dos metadados (conversa de
-   2026-12-10). Não traz infraestrutura nova, entra no mesmo backup e na mesma transação, e o volume
-   de PDFs de contrato é pequeno. O disco do servidor não serve: no Railway, Render e Fly.io ele é
-   apagado a cada deploy. A decisão é revista no v1, com os comprovantes.
-2. **Limite de tamanho.** 5 MB, 10 MB ou 20 MB. **Recomendação:** 10 MB. Um contrato digitalizado
-   costuma ter de 100 KB a 3 MB, e 10 MB cobre scans pesados sem deixar o banco crescer demais (o
-   JDBC carrega o arquivo inteiro na memória).
-3. **Onde enviar o PDF?** No formulário do contrato (novo e edição), ou só depois, numa ação da
-   lista. **Recomendação:** no formulário, opcional. Quem já tem o PDF em mãos resolve tudo de uma
-   vez, e quem não tem não perde tempo (meta de onboarding de 5 minutos).
-4. **Substituir e remover?** Permitir trocar e apagar o PDF, sem histórico; ou guardar as versões
-   anteriores. **Recomendação:** trocar e apagar, sem histórico. Aditivos e versões ficam fora do
-   escopo.
-5. **Contrato encerrado.** Permitir tudo (enviar, trocar, remover, ver), ou só ver.
-   **Recomendação:** permitir tudo. O PDF é um registro: o locador pode digitalizar o contrato
-   antigo depois de encerrado.
-6. **Ver ou baixar?** Abrir no navegador (`inline`, em nova aba) ou forçar o download.
-   **Recomendação:** abrir no navegador. Funciona bem no computador e no celular, e o leitor de PDF
-   do navegador já tem o botão de baixar.
+Respondidas em 2026-12-10 (todas as recomendações aprovadas):
+
+1. Arquivos no Postgres, `bytea` em tabela separada dos metadados; rever no v1, com os
+   comprovantes → R-004b.7, Dados.
+2. Limite de 10 MB → R-004b.3.
+3. PDF enviado no formulário do contrato (novo e edição), opcional → Telas.
+4. Trocar e remover, sem histórico → R-004b.5.
+5. Contrato encerrado pode tudo (enviar, trocar, remover, ver) → R-004b.6.
+6. PDF abre no navegador (`inline`, nova aba) → R-004b.8.
 
 ## Histórico
 
 - 2026-12-10 — rascunho.
+- 2026-12-10 — decisões respondidas; spec aprovada.
