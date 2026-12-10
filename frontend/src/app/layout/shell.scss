@@ -5,8 +5,8 @@ mat-toolbar {
 
 .brand {
   margin-right: 16px;
-  font: var(--mat-sys-title-large);
-  color: var(--mat-sys-primary);
+  display: inline-flex;
+  font-size: 22px;
   text-decoration: none;
 }
 

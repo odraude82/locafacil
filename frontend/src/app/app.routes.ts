@@ -5,13 +5,13 @@ import { authGuard, guestGuard } from './core/auth/auth-guards';
 export const routes: Routes = [
   {
     path: 'entrar',
-    title: 'Entrar · LocaFácil',
+    title: 'Entrar · zéAluguel',
     canMatch: [guestGuard],
     loadComponent: () => import('./features/auth/login').then((m) => m.Login),
   },
   {
     path: 'criar-conta',
-    title: 'Criar conta · LocaFácil',
+    title: 'Criar conta · zéAluguel',
     canMatch: [guestGuard],
     loadComponent: () => import('./features/auth/signup').then((m) => m.Signup),
   },
@@ -22,65 +22,65 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        title: 'Início · LocaFácil',
+        title: 'Início · zéAluguel',
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
       {
         path: 'imoveis',
-        title: 'Imóveis · LocaFácil',
+        title: 'Imóveis · zéAluguel',
         loadComponent: () =>
           import('./features/properties/property-list').then((m) => m.PropertyList),
       },
       {
         path: 'imoveis/novo',
-        title: 'Cadastrar imóvel · LocaFácil',
+        title: 'Cadastrar imóvel · zéAluguel',
         loadComponent: () =>
           import('./features/properties/property-form').then((m) => m.PropertyForm),
       },
       {
         path: 'imoveis/:id',
-        title: 'Editar imóvel · LocaFácil',
+        title: 'Editar imóvel · zéAluguel',
         loadComponent: () =>
           import('./features/properties/property-form').then((m) => m.PropertyForm),
       },
       {
         path: 'inquilinos',
-        title: 'Inquilinos · LocaFácil',
+        title: 'Inquilinos · zéAluguel',
         loadComponent: () => import('./features/tenants/tenant-list').then((m) => m.TenantList),
       },
       {
         path: 'inquilinos/novo',
-        title: 'Cadastrar inquilino · LocaFácil',
+        title: 'Cadastrar inquilino · zéAluguel',
         loadComponent: () => import('./features/tenants/tenant-form').then((m) => m.TenantForm),
       },
       {
         path: 'inquilinos/:id',
-        title: 'Editar inquilino · LocaFácil',
+        title: 'Editar inquilino · zéAluguel',
         loadComponent: () => import('./features/tenants/tenant-form').then((m) => m.TenantForm),
       },
       {
         path: 'contratos',
-        title: 'Contratos · LocaFácil',
+        title: 'Contratos · zéAluguel',
         loadComponent: () => import('./features/leases/lease-list').then((m) => m.LeaseList),
       },
       {
         path: 'contratos/novo',
-        title: 'Cadastrar contrato · LocaFácil',
+        title: 'Cadastrar contrato · zéAluguel',
         loadComponent: () => import('./features/leases/lease-form').then((m) => m.LeaseForm),
       },
       {
         path: 'contratos/:id/parcelas',
-        title: 'Parcelas · LocaFácil',
+        title: 'Parcelas · zéAluguel',
         loadComponent: () => import('./features/charges/lease-charges').then((m) => m.LeaseCharges),
       },
       {
         path: 'contratos/:id',
-        title: 'Editar contrato · LocaFácil',
+        title: 'Editar contrato · zéAluguel',
         loadComponent: () => import('./features/leases/lease-form').then((m) => m.LeaseForm),
       },
       {
         path: 'perfil',
-        title: 'Meus dados · LocaFácil',
+        title: 'Meus dados · zéAluguel',
         loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
       },
     ],
