@@ -67,7 +67,7 @@ módulo para imobiliárias, DIMOB.
 
 - **Monolito modular**, pacotes por funcionalidade (não por camada):
   `auth`, `owner`, `property`, `tenant`, `lease`, `charge`, `pix`, `payment`, `adjustment`,
-  `notification`, `report`, `tenantportal`, `shared`.
+  `notification`, `report`, `tenantportal`, `dashboard`, `shared`.
 - API REST JSON sob `/api/v1`. Portal do inquilino sob `/api/v1/portal/{token}`.
 - **Multi-tenant por `owner_id`:** toda entidade de negócio pertence a um locador. Toda consulta
   filtra por `owner_id` do usuário autenticado — nunca confiar em IDs vindos do cliente sem
