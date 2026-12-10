@@ -52,6 +52,9 @@
           @if (l.status === 'ENDED') {
             <div class="actions">
               <a matButton [routerLink]="['/contratos', l.id, 'parcelas']">Parcelas</a>
+              @if (l.document) {
+                <a matButton [href]="documentUrl(l.id)" target="_blank" rel="noopener">Ver PDF</a>
+              }
             </div>
           } @else {
             @if (ending() === l.id) {
@@ -73,6 +76,9 @@
             } @else {
               <div class="actions">
                 <a matButton [routerLink]="['/contratos', l.id, 'parcelas']">Parcelas</a>
+                @if (l.document) {
+                  <a matButton [href]="documentUrl(l.id)" target="_blank" rel="noopener">Ver PDF</a>
+                }
                 <a matButton [routerLink]="['/contratos', l.id]">Editar</a>
                 <button matButton type="button" (click)="startEnding(l)">Encerrar</button>
               </div>

@@ -1,6 +1,15 @@
 import { CurrencyPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormField, form, required, submit, validate } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -15,7 +24,8 @@ import { Property, propertyTitle } from '../properties/property.model';
 import { Tenant } from '../tenants/tenant.model';
 import { ADJUSTMENT_INDEX_LABELS, AdjustmentIndex, Lease, LeaseRequest } from './lease.model';
 import { formatIsoDate, leaseEndDate } from './lease-terms';
-import { LeasesData } from './leases-data';
+import { formatFileSize, pdfFileError } from './lease-document';
+import { LeasesData, leaseDocumentUrl } from './leases-data';
 
 /** Prazo sugerido (R-004.15): comum em contrato residencial. */
 const DEFAULT_DURATION = '30';
@@ -144,6 +154,19 @@ export class LeaseForm implements OnInit {
   protected readonly sending = signal(false);
   protected readonly error = signal('');
 
+  // PDF do contrato (spec 004b): enviado ou removido depois de salvar o contrato.
+  private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
+  protected readonly pendingFile = signal<File | null>(null);
+  protected readonly removePending = signal(false);
+  protected readonly confirmingRemove = signal(false);
+  protected readonly fileError = signal('');
+  /** PDF já enviado que continua valendo (não trocado nem marcado para remover). */
+  protected readonly currentDocument = computed(() =>
+    this.pendingFile() || this.removePending() ? null : (this.lease()?.document ?? null),
+  );
+  protected readonly documentUrl = leaseDocumentUrl;
+  protected readonly fileSize = formatFileSize;
+
   async ngOnInit(): Promise<void> {
     const id = this.id();
     if (!id) {
@@ -169,6 +192,9 @@ export class LeaseForm implements OnInit {
       });
       if (l.status === 'ENDED') {
         this.error.set('Este contrato já foi encerrado e não pode ser alterado.');
+      } else if (typeof history.state?.pdfError === 'string') {
+        // Vindo do cadastro: o contrato foi criado, mas o PDF não (CA-004b.13).
+        this.error.set(history.state.pdfError);
       }
     } catch (e) {
       this.error.set(toApiError(e).message);
@@ -193,24 +219,78 @@ export class LeaseForm implements OnInit {
         chargeCondo: m.chargeCondo,
         chargeIptu: m.chargeIptu,
       };
+      let saved: Lease;
       try {
         const id = this.id();
-        if (id) {
-          await this.data.update(Number(id), request);
-        } else {
-          await this.data.create({
-            ...request,
-            propertyId: Number(m.propertyId),
-            tenantId: Number(m.tenantId),
-          });
-        }
-        await this.router.navigate(['/contratos']);
+        saved = id
+          ? await this.data.update(Number(id), request)
+          : await this.data.create({
+              ...request,
+              propertyId: Number(m.propertyId),
+              tenantId: Number(m.tenantId),
+            });
       } catch (e) {
         this.error.set(toApiError(e).message);
+        this.sending.set(false);
+        return;
+      }
+      try {
+        await this.saveDocument(saved.id);
+        await this.router.navigate(['/contratos']);
+      } catch (e) {
+        const pdfError = `O contrato foi salvo, mas o PDF não foi enviado: ${toApiError(e).message}`;
+        if (this.id()) {
+          this.error.set(pdfError);
+        } else {
+          await this.router.navigate(['/contratos', saved.id], { state: { pdfError } });
+        }
       } finally {
         this.sending.set(false);
       }
     });
+  }
+
+  protected chooseFile(): void {
+    this.fileInput()?.nativeElement.click();
+  }
+
+  protected async onFileChosen(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    const problem = await pdfFileError(file);
+    this.fileError.set(problem ?? '');
+    if (!problem) {
+      this.pendingFile.set(file);
+      this.confirmingRemove.set(false);
+    }
+  }
+
+  /** Arquivo escolhido e não enviado: só descarta. PDF já enviado: pede confirmação. */
+  protected removeFile(): void {
+    this.fileError.set('');
+    if (this.pendingFile()) {
+      this.pendingFile.set(null);
+    } else {
+      this.confirmingRemove.set(true);
+    }
+  }
+
+  protected confirmRemove(): void {
+    this.confirmingRemove.set(false);
+    this.removePending.set(true);
+  }
+
+  private async saveDocument(leaseId: number): Promise<void> {
+    const file = this.pendingFile();
+    if (file) {
+      await this.data.uploadDocument(leaseId, file);
+    } else if (this.removePending() && this.lease()?.document) {
+      await this.data.removeDocument(leaseId);
+    }
   }
 }
 
