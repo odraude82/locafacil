@@ -1,6 +1,6 @@
 # Spec 008 — Painel (recebido no mês, em atraso, próximos vencimentos)
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Item do escopo:** v0, item 8 do `AGENTS.md`
 - **Depende de:** 005 — parcelas; 006 — Pix; 007 — baixa manual
 - **É base para:** v1 — lembretes, botão "cobrar no WhatsApp", card da reforma tributária
@@ -14,8 +14,8 @@ manda o Pix.
 
 ## Fora do escopo
 
-- **Navegar entre meses e ver histórico** (recebido em meses anteriores, gráfico do ano): ver
-  decisão 6. O relatório mensal fica para o v1 (Carnê-Leão).
+- **Navegar entre meses e ver histórico** (recebido em meses anteriores, gráfico do ano): decisão 6.
+  O relatório mensal fica para o v1 (Carnê-Leão).
 - **Botão "cobrar no WhatsApp"**: v1, item 10. O painel já deixa o espaço para ele nas parcelas
   em atraso.
 - **Lembretes por e-mail**: v1, item 9.
@@ -141,34 +141,21 @@ Telas:
   sem contrato, o painel não aparece.
 - **CA-008.11** — O título do cartão de parcela leva às parcelas do contrato.
 
-## Decisões em aberto
+## Decisões
 
-1. **Onde fica o painel?** Na tela inicial, abaixo do aviso de onboarding, assim que existir um
-   contrato; ou numa rota própria (`/painel`) no menu. **Recomendação:** na tela inicial. É a
-   primeira coisa que o locador vê, e o aviso de onboarding já some quando ele termina os passos.
-2. **"Recebido no mês" por data de pagamento ou por vencimento?** Por data de pagamento (`paid_at`
-   no mês, regime de caixa), ou "parcelas que vencem no mês e já foram pagas". **Recomendação:** por
-   data de pagamento. É o que caiu na conta no mês e o que vai para o Carnê-Leão. A parcela de
-   fevereiro paga em março conta em março.
-3. **Total em atraso com multa e juros?** Somar só o valor das parcelas, ou o valor com multa e juros
-   até hoje. **Recomendação:** só o valor das parcelas. A multa e os juros aparecem na janela
-   "Recebi" (spec 007), que é onde o locador decide quanto cobrar. Assim o painel não precisa
-   calcular cada parcela.
-4. **Janela dos "próximos vencimentos".** Próximos 30 dias, até o fim do mês atual, ou próximos
-   7 dias. **Recomendação:** 30 dias. Não fica vazia no fim do mês (como ficaria "até o fim do mês")
-   e mostra, em geral, uma parcela por contrato.
-5. **Ações no painel.** "Recebi" e "Pix" nas parcelas, ou só a lista com link para as parcelas do
-   contrato. **Recomendação:** "Recebi" e "Pix", reaproveitando as janelas das specs 006 e 007 (a
-   decisão 4 da spec 007 já previa isso). É o atalho que mais poupa cliques.
-6. **Mostrar "previsto no mês" e navegar entre meses?** Além do recebido, mostrar "R$ X de R$ Y
-   previstos" e setas para meses anteriores. **Recomendação:** não, por enquanto. Misturar caixa
-   (recebido) e competência (previsto) confunde, e o histórico mensal é o relatório do Carnê-Leão
-   (v1).
-7. **Uma rota de painel ou uma rota geral de parcelas com filtros?** A spec 005 previa
-   `/api/v1/charges` com filtros por período e situação. **Recomendação:** uma rota só,
-   `/api/v1/dashboard`, com os três blocos. A tela faz uma chamada, e os totais saem do banco. A rota
-   geral com filtros entra quando alguma tela precisar dela (relatório do v1, por exemplo).
+Respondidas em 2026-12-10 (todas as recomendações aprovadas):
+
+1. Painel na tela inicial, abaixo do aviso de onboarding, assim que existir um contrato → R-008.1,
+   Telas.
+2. Recebido no mês por data de pagamento (regime de caixa) → R-008.3.
+3. Total em atraso sem multa e juros; eles aparecem na janela "Recebi" → R-008.4.
+4. Próximos vencimentos: 30 dias, contando hoje → R-008.5.
+5. "Recebi" e "Pix" no painel, com as janelas das specs 006 e 007 → R-008.8.
+6. Sem "previsto no mês" e sem navegação entre meses → Fora do escopo.
+7. Uma rota só, `/api/v1/dashboard`; a rota geral de parcelas com filtros fica para quando alguma
+   tela precisar → API.
 
 ## Histórico
 
 - 2026-12-10 — rascunho.
+- 2026-12-10 — decisões respondidas; spec aprovada.
