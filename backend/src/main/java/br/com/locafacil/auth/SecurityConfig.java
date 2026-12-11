@@ -28,7 +28,8 @@ class SecurityConfig {
 			.requestMatchers(HttpMethod.POST, "/api/v1/auth/signup", "/api/v1/auth/login").permitAll()
 			.requestMatchers("/api/**").authenticated()
 			.requestMatchers("/error").permitAll()
-			// O build do Angular será liberado aqui quando o Spring passar a servi-lo.
+			// Build do Angular (arquivos e rotas da SPA), servido pelo SpaWebConfig.
+			.requestMatchers(HttpMethod.GET, "/**").permitAll()
 			.anyRequest().denyAll())
 			// Sessão por cookie + CSRF para SPA: cookie XSRF-TOKEN, cabeçalho X-XSRF-TOKEN.
 			.csrf(csrf -> csrf.spa())

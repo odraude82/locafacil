@@ -168,6 +168,9 @@ Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `doc
 - Build frontend: `cd frontend && npx ng build`
 - Testes de tela: `cd frontend && npm run e2e` (Playwright; precisa do Postgres e da `CPF_ENCRYPTION_KEY`;
   sobe backend e frontend se não estiverem rodando). Testes em `frontend/e2e/*.e2e.ts`.
+- Imagem de produção: `docker build -t zealuguel .` na raiz (`Dockerfile`: build do Angular copiado para
+  `classpath:/static` e servido pelo backend em `shared/SpaWebConfig`; testes não rodam no build, ficam no CI).
+  Variáveis: as do backend; `SESSION_COOKIE_SECURE` já vem `true` na imagem.
 - Validar uma spec: `scripts/validate-spec.sh NNN [--skip-e2e]`.
 - Lint frontend: `cd frontend && npm run lint` (ESLint com angular-eslint)
 - Formatação frontend: `cd frontend && npm run format` (corrige) / `npm run format:check` (só verifica)
