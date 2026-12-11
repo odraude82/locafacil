@@ -1,0 +1,15 @@
+# Só o código-fonte entra no build. Segredos (backend/.env) nunca vão para a imagem.
+**/.env
+**/.env.*
+!backend/.env.sample
+.git
+.github
+docs
+scripts
+**/node_modules
+**/target
+frontend/.angular
+frontend/dist
+frontend/e2e
+frontend/playwright-report
+frontend/test-results
