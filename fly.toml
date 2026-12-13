@@ -1,0 +1,35 @@
+# Deploy no Fly.io. Uma única máquina, sempre ligada: o job diário (@Scheduled, 06:00) não roda com a
+# máquina parada e rodaria duas vezes com duas máquinas. Deploy: fly deploy --ha=false
+# Segredos (fly secrets set): DB_URL, DB_USERNAME, DB_PASSWORD, CPF_ENCRYPTION_KEY.
+app = "zealuguel"
+# Mesma região do banco (Neon aws-us-east-1).
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  # Atrás do proxy do Fly.io: usa X-Forwarded-* (HTTPS e IP real do cliente).
+  SERVER_FORWARD_HEADERS_STRATEGY = "native"
+  # Pool pequeno e sem conexões ociosas presas, para o Neon poder pausar quando não há uso.
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE = "5"
+  SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE = "0"
+  SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT = "60000"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "40s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/favicon.svg"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
