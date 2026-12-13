@@ -1,8 +1,15 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard } from './core/auth/auth-guards';
+import { authGuard, guestGuard, visitorGuard } from './core/auth/auth-guards';
 
 export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'zéAluguel · Gestão de aluguéis para o pequeno locador',
+    canMatch: [visitorGuard],
+    loadComponent: () => import('./features/landing/landing').then((m) => m.Landing),
+  },
   {
     path: 'entrar',
     title: 'Entrar · zéAluguel',
