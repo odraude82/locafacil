@@ -12,7 +12,7 @@ Referência de mercado: Rentos (rentos.com.br). Inspiração de funcionalidades 
 textos, identidade visual e modelos de contrato devem ser próprios.
 
 Diferenciais iniciais:
-- Preço: grátis até 2 imóveis; valor baixo por imóvel adicional (ex.: R$ 9,90/imóvel/mês).
+- Preço: grátis até 2 imóveis; R$ 29,90 por imóvel adicional por mês (decidido em 2026-12-13, spec 009).
 - Simplicidade radical: poucas telas, poucos campos obrigatórios.
 - Ferramentas gratuitas para atrair tráfego (calculadora de reajuste etc.) — pós-MVP.
 
