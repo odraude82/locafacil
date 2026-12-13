@@ -18,6 +18,8 @@ export class Shell {
 
   protected async logout(): Promise<void> {
     await this.auth.logout();
-    await this.router.navigate(['/entrar']);
+    // Saindo do próprio "Início" o endereço não muda: "reload" faz o Angular reavaliar as rotas e
+    // mostrar a página inicial de visitante (spec 009).
+    await this.router.navigateByUrl('/', { onSameUrlNavigation: 'reload' });
   }
 }

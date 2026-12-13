@@ -1,0 +1,171 @@
+<header class="wrap top">
+  <a class="logo" routerLink="/"><app-logo /></a>
+  <nav aria-label="Página inicial">
+    <a routerLink="/" fragment="como">Como funciona</a>
+    <a routerLink="/" fragment="preco">Preço</a>
+  </nav>
+  <a class="login" routerLink="/entrar">Entrar</a>
+  <a class="cta" routerLink="/criar-conta">Criar conta grátis</a>
+</header>
+
+<main>
+  <section class="wrap hero" aria-labelledby="titulo">
+    <div class="hero-text">
+      <p class="eyebrow">Para quem aluga de 1 a 10 imóveis</p>
+      <h1 id="titulo">Seus aluguéis cobrados e conferidos, sem planilha.</h1>
+      <p class="lead">
+        Cadastre o contrato uma vez. O zéAluguel cria as parcelas do ano, gera o Pix de cada mês e
+        mostra quem pagou e quem atrasou.
+      </p>
+      <div class="hero-cta">
+        <a class="cta cta-lg" routerLink="/criar-conta">Criar conta grátis</a>
+        <span>Grátis até 2 imóveis. Sem cartão.</span>
+      </div>
+    </div>
+
+    <div
+      class="preview"
+      role="img"
+      aria-label="Exemplo do painel: recebido no mês, valor em atraso e três parcelas com a situação de cada uma"
+    >
+      <p class="preview-month">Dezembro de 2026</p>
+      <div class="totals">
+        <div class="total paid"><span>Recebido no mês</span><strong>R$ 3.120,00</strong></div>
+        <div class="total late"><span>Em atraso</span><strong>R$ 1.200,00</strong></div>
+      </div>
+      <div class="charge">
+        <div><strong>Casa Jardim</strong><span>Venceu em 05/12</span></div>
+        <span class="chip late">8 dias de atraso</span>
+      </div>
+      <div class="charge">
+        <div><strong>Apto Centro</strong><span>Pago em 10/12</span></div>
+        <span class="chip paid">Paga</span>
+      </div>
+      <div class="charge">
+        <div><strong>Sala Comercial</strong><span>Vence em 20/12</span></div>
+        <span class="chip pix">Pix pronto</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="como" class="band white" aria-labelledby="como-titulo">
+    <div class="wrap">
+      <h2 id="como-titulo">Em três passos, todo mês</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-number" aria-hidden="true">1</span>
+          <h3>Cadastre o contrato</h3>
+          <p>
+            Imóvel, inquilino, valor e dia do vencimento. As parcelas dos próximos 12 meses aparecem
+            na hora.
+          </p>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">2</span>
+          <h3>Envie o Pix</h3>
+          <p>
+            Cada parcela tem Pix copia e cola e QR Code com a sua chave. O dinheiro cai direto na
+            sua conta.
+          </p>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">3</span>
+          <h3>Saiba quem pagou</h3>
+          <p>
+            Marque como recebido em um clique. O painel mostra o mês, os atrasos e os próximos
+            vencimentos.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="recursos-titulo">
+    <div class="wrap">
+      <h2 id="recursos-titulo">Tudo o que a planilha não faz</h2>
+      <ul class="features">
+        <li>
+          <h3>Multa e juros calculados</h3>
+          <p>Com as regras do seu contrato, sem conta de cabeça.</p>
+        </li>
+        <li>
+          <h3>Contrato sempre à mão</h3>
+          <p>Guarde o PDF assinado junto com o contrato.</p>
+        </li>
+        <li>
+          <h3>Dados protegidos</h3>
+          <p>CPFs guardados com criptografia e nunca exibidos por inteiro.</p>
+        </li>
+        <li class="soon">
+          <p class="soon-tag">Em breve</p>
+          <h3>Lembretes e WhatsApp</h3>
+          <p>Aviso por e-mail antes do vencimento e cobrança pronta para enviar.</p>
+        </li>
+        <li class="soon">
+          <p class="soon-tag">Em breve</p>
+          <h3>Reajuste automático</h3>
+          <p>IPCA ou IGP-M aplicado no aniversário do contrato.</p>
+        </li>
+        <li class="soon">
+          <p class="soon-tag">Em breve</p>
+          <h3>Relatório do Carnê-Leão</h3>
+          <p>Os recebimentos do mês prontos para declarar.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="preco" class="band white" aria-labelledby="preco-titulo">
+    <div class="wrap narrow">
+      <h2 id="preco-titulo" class="center">Preço simples</h2>
+      <div class="prices">
+        <div class="price featured">
+          <p class="price-label">Até 2 imóveis</p>
+          <p class="price-value">Grátis</p>
+          <p>Todos os recursos, sem prazo e sem cartão.</p>
+        </div>
+        <div class="price">
+          <p class="price-label">A partir do 3º imóvel</p>
+          <p class="price-value">R$ 29,90</p>
+          <p>Por imóvel adicional, por mês.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="faq-titulo">
+    <div class="wrap narrow">
+      <h2 id="faq-titulo">Perguntas frequentes</h2>
+      <dl class="faq">
+        <div>
+          <dt>Preciso de CNPJ ou imobiliária?</dt>
+          <dd>Não. O zéAluguel é feito para quem aluga os próprios imóveis como pessoa física.</dd>
+        </div>
+        <div>
+          <dt>O dinheiro do aluguel passa pelo zéAluguel?</dt>
+          <dd>
+            Não. O Pix usa a sua chave, e o pagamento cai direto na sua conta, sem taxa por
+            cobrança.
+          </dd>
+        </div>
+        <div>
+          <dt>Quanto custa?</dt>
+          <dd>Grátis até 2 imóveis. A partir do terceiro, R$ 29,90 por imóvel por mês.</dd>
+        </div>
+        <div>
+          <dt>Os dados dos meus inquilinos ficam seguros?</dt>
+          <dd>Sim. Os CPFs são guardados com criptografia e nunca aparecem por inteiro na tela.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band navy" aria-labelledby="convite-titulo">
+    <div class="wrap narrow center final">
+      <h2 id="convite-titulo">Sua primeira cobrança em menos de 5 minutos.</h2>
+      <a class="cta cta-lg cta-light" routerLink="/criar-conta">Criar conta grátis</a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap footer">zéAluguel · zealuguel.com.br</footer>

@@ -1,6 +1,6 @@
 # Spec 009 — Página inicial (apresentação do produto)
 
-- **Status:** Aprovada
+- **Status:** Implementada
 - **Item do escopo:** fora da lista numerada do `AGENTS.md`; necessária para o lançamento (hoje quem
   digita o endereço cai direto no login, sem saber o que é o zéAluguel)
 - **Depende de:** identidade visual zéAluguel (logo, cores e fonte já no frontend); conta e login (já implementados)
@@ -104,3 +104,9 @@ Respondidas em 2026-12-13 (todas as recomendações aprovadas):
 - 2026-12-13 — rascunho. Desenho escolhido: direção A com as perguntas da B; preço adicional
   R$ 29,90 (antes, exemplo de R$ 9,90 no `AGENTS.md`).
 - 2026-12-13 — decisões respondidas; spec aprovada.
+- 2026-12-13 — implementada; `scripts/validate-spec.sh 009` passa (6 critérios). Componente
+  `features/landing`, rota `/` com `visitorGuard` (com sessão a rota é ignorada, sem redirecionar,
+  e `/` cai no painel). Ao sair, o shell navega para `/` com `onSameUrlNavigation: 'reload'`, senão
+  saindo do próprio "Início" o Angular não reavalia as rotas. `withInMemoryScrolling` liga os links
+  para as seções e volta ao topo a cada navegação. A página usa as cores da marca, não o tema do
+  Material, e redefine a altura de linha herdada do tema (20 px fixos).
