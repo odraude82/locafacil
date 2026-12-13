@@ -1,6 +1,6 @@
 # Spec 009 — Página inicial (apresentação do produto)
 
-- **Status:** Rascunho
+- **Status:** Aprovada
 - **Item do escopo:** fora da lista numerada do `AGENTS.md`; necessária para o lançamento (hoje quem
   digita o endereço cai direto no login, sem saber o que é o zéAluguel)
 - **Depende de:** identidade visual zéAluguel (logo, cores e fonte já no frontend); conta e login (já implementados)
@@ -90,22 +90,17 @@ Telas:
 - **CA-009.6** — Em 360 px de largura, a página não tem rolagem lateral e o botão "Criar conta
   grátis" da abertura fica visível sem rolar.
 
-## Decisões em aberto
+## Decisões
 
-1. **Endereço da página para quem já tem conta.** Visitante e locador logado usam o mesmo `/`, e o
-   Angular decide o que mostrar pela sessão; ou a página inicial fica em `/` e o painel muda para
-   `/painel`. **Recomendação:** o mesmo `/`. Ninguém precisa reaprender o endereço, os links já
-   existentes continuam valendo, e quem tem conta nunca vê a propaganda.
-2. **Termos de uso e privacidade no rodapé.** Pôr os links agora, apontando para páginas "em
-   construção", ou deixá-los fora até os textos existirem. **Recomendação:** deixar fora. Link para
-   página vazia passa impressão ruim; os textos entram com a spec própria antes do lançamento
-   público.
-3. **Buscadores.** Só título e descrição no `index.html` agora, ou já pré-renderizar a página
-   inicial (Angular SSG) para o Google ler sem executar JavaScript. **Recomendação:** só título e
-   descrição agora. O Google lê páginas Angular; a pré-renderização acrescenta configuração no build
-   e pode entrar quando houver trabalho de divulgação.
+Respondidas em 2026-12-13 (todas as recomendações aprovadas):
+
+1. Visitante e locador logado usam o mesmo `/`; o Angular escolhe a tela pela sessão → R-009.1.
+2. Sem links de termos de uso e privacidade no rodapé até os textos existirem → Fora do escopo,
+   Telas.
+3. Só título e descrição no `index.html`; sem pré-renderização por enquanto → Fora do escopo, Telas.
 
 ## Histórico
 
 - 2026-12-13 — rascunho. Desenho escolhido: direção A com as perguntas da B; preço adicional
   R$ 29,90 (antes, exemplo de R$ 9,90 no `AGENTS.md`).
+- 2026-12-13 — decisões respondidas; spec aprovada.
