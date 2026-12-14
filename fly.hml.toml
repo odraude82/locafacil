@@ -1,0 +1,37 @@
+# Homologação no Fly.io: app separado, com banco e segredos próprios (nunca os de produção).
+# Criar uma vez:
+#   fly apps create zealuguel-hml
+#   fly secrets set -a zealuguel-hml DB_URL=... DB_USERNAME=... DB_PASSWORD=... CPF_ENCRYPTION_KEY=...
+#   (banco: um branch do Neon separado do de produção; chave: openssl rand -base64 32, diferente da de produção)
+# Deploy: fly deploy -c fly.hml.toml --ha=false
+# A máquina desliga sem uso e liga na primeira requisição (pode levar alguns segundos). Com ela parada,
+# o job diário das 06:00 não roda; para testá-lo, deixe auto_stop_machines = "off".
+app = "zealuguel-hml"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  SERVER_FORWARD_HEADERS_STRATEGY = "native"
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE = "5"
+  SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE = "0"
+  SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT = "60000"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "40s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/favicon.svg"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

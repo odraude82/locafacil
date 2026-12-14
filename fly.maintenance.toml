@@ -1,0 +1,26 @@
+# Página "Em Construção" no app de produção, no lugar do sistema (o Spring e o job diário param).
+# Deploy: fly deploy -c fly.maintenance.toml --ha=false
+# Voltar o sistema: fly deploy --ha=false (usa o fly.toml normal; os segredos continuam no app).
+app = "zealuguel"
+primary_region = "iad"
+
+[build]
+  dockerfile = "maintenance/Dockerfile"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "5s"
+    interval = "30s"
+    timeout = "5s"
+    method = "GET"
+    path = "/"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

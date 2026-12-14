@@ -171,6 +171,9 @@ Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `doc
 - Imagem de produção: `docker build -t zealuguel .` na raiz (`Dockerfile`: build do Angular copiado para
   `classpath:/static` e servido pelo backend em `shared/SpaWebConfig`; testes não rodam no build, ficam no CI).
   Variáveis: as do backend; `SESSION_COOKIE_SECURE` já vem `true` na imagem.
+- Fly.io: produção `fly deploy --ha=false` (`fly.toml`, app `zealuguel`); homologação
+  `fly deploy -c fly.hml.toml --ha=false` (app `zealuguel-hml`, banco e segredos próprios); página
+  "Em Construção" no lugar do sistema em produção: `fly deploy -c fly.maintenance.toml --ha=false` (`maintenance/`).
 - Validar uma spec: `scripts/validate-spec.sh NNN [--skip-e2e]`.
 - Lint frontend: `cd frontend && npm run lint` (ESLint com angular-eslint)
 - Formatação frontend: `cd frontend && npm run format` (corrige) / `npm run format:check` (só verifica)
