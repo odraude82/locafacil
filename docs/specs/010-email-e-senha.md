@@ -1,6 +1,6 @@
 # Spec 010 — E-mail, recuperação e troca de senha
 
-- **Status:** Aprovada
+- **Status:** Implementada (falta a homologação, T-010.9)
 - **Item do escopo:** complementa o v0, item 1 (autenticação) do `AGENTS.md`; necessária para o lançamento
 - **Depende de:** conta, login e perfil (já implementados)
 - **É base para:** v1, item 9 — lembretes por e-mail (reaproveita o envio)
@@ -224,7 +224,7 @@ Respondidas em 2026-12-15 (todas as recomendações aprovadas):
   nos dois `fly*.toml` do sistema) e descarte dos registros vencidos. Critérios: CA-010.12, CA-010.13.
 - [x] **T-010.7** — Telas `/esqueci-senha` e `/redefinir-senha`, link em "Entrar" e Mailpit no CI
   para os testes de tela. Critérios: CA-010.16, CA-010.17.
-- [ ] **T-010.8** — Seção "Trocar senha" em "Meus dados". Critérios: CA-010.18.
+- [x] **T-010.8** — Seção "Trocar senha" em "Meus dados". Critérios: CA-010.18.
 - [ ] **T-010.9** — Homologação: passos de "Para publicar". Pronta quando o link chega no Gmail e no
   Outlook, a senha é redefinida por ele e acessos de duas redes contam como IPs diferentes.
 
@@ -232,3 +232,6 @@ Respondidas em 2026-12-15 (todas as recomendações aprovadas):
 
 - 2026-12-15 — rascunho.
 - 2026-12-15 — decisões respondidas; spec aprovada e dividida em 9 tarefas.
+- 2026-12-15 — T-010.1 a T-010.8 implementadas; `scripts/validate-spec.sh 010` passa (18 critérios).
+  As sessões abertas ficam em `auth/OwnerSessions`, e os limites por IP, em `auth/IpLimits`. A regra de
+  senha nova é uma só (`owner/NewPassword`) e corrigiu o erro 500 do cadastro com mais de 72 bytes.

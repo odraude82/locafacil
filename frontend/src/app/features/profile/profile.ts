@@ -8,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { toApiError } from '../../core/api-error';
 import { AuthStore } from '../../core/auth/auth-store';
 import { PIX_KEY_TYPE_LABELS, PixKeyType } from '../../core/auth/owner.model';
+import { ChangePassword } from './change-password';
 
 const PIX_KEY_HINTS: Record<PixKeyType, string> = {
   CPF: 'Somente o CPF do titular da conta, com ou sem pontuação.',
@@ -19,7 +20,14 @@ const PIX_KEY_HINTS: Record<PixKeyType, string> = {
 
 @Component({
   selector: 'app-profile',
-  imports: [FormField, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [
+    ChangePassword,
+    FormField,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+  ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })

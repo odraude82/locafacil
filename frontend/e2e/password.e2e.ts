@@ -1,6 +1,6 @@
 import { APIRequestContext, expect, test } from '@playwright/test';
 
-import { signedInOwner } from './support';
+import { PASSWORD, signedInOwner } from './support';
 
 const NEW_PASSWORD = 'senha-nova-456';
 
@@ -74,5 +74,24 @@ test.describe('Senha', () => {
     await page.getByRole('link', { name: 'Pedir novo link' }).click();
     await expect(page).toHaveURL(/\/esqueci-senha$/);
     await expect(page.getByLabel('E-mail')).toBeVisible();
+  });
+
+  test('CA-010.18: troca a senha em Meus dados e continua logado', async ({ page }) => {
+    await signedInOwner(page);
+    await page.goto('/perfil');
+    await page.getByLabel('Senha atual').fill('senha-errada-123');
+    await page.getByLabel('Nova senha').fill(NEW_PASSWORD);
+    await page.getByRole('button', { name: 'Trocar senha' }).click();
+    await expect(page.getByText('A senha atual está incorreta.')).toBeVisible();
+
+    await page.getByLabel('Senha atual').fill(PASSWORD);
+    await page.getByRole('button', { name: 'Trocar senha' }).click();
+    await expect(page.getByText('Senha alterada.')).toBeVisible();
+    await expect(page.getByLabel('Senha atual')).toHaveValue('');
+    await expect(page.getByLabel('Nova senha')).toHaveValue('');
+    await expect(page.getByText('Informe sua senha atual.')).toBeHidden();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Meus dados' })).toBeVisible();
   });
 });

@@ -42,6 +42,12 @@ export class AuthStore {
     this.setOwner(await firstValueFrom(this.http.put<Owner>('/api/v1/owners/me', update)));
   }
 
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await firstValueFrom(
+      this.http.put<void>('/api/v1/owners/me/password', { currentPassword, newPassword }),
+    );
+  }
+
   async requestPasswordReset(email: string): Promise<void> {
     await this.ensureLoaded(); // Garante o cookie XSRF-TOKEN: a tela abre sem passar por um guard.
     await firstValueFrom(this.http.post<void>('/api/v1/auth/forgot-password', { email }));
