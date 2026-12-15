@@ -26,7 +26,7 @@ class SecurityConfig {
 	SecurityFilterChain api(HttpSecurity http, SecurityContextRepository securityContextRepository) {
 		http.authorizeHttpRequests(auth -> auth
 			.requestMatchers(HttpMethod.POST, "/api/v1/auth/signup", "/api/v1/auth/login",
-					"/api/v1/auth/forgot-password").permitAll()
+					"/api/v1/auth/forgot-password", "/api/v1/auth/reset-password").permitAll()
 			.requestMatchers("/api/**").authenticated()
 			.requestMatchers("/error").permitAll()
 			// Build do Angular (arquivos e rotas da SPA), servido pelo SpaWebConfig.

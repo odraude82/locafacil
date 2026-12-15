@@ -69,6 +69,13 @@ public class OwnerService {
 		return OwnerResponse.from(owner);
 	}
 
+	@Transactional
+	public Owner changePassword(long ownerId, String newPassword) {
+		var owner = load(ownerId);
+		owner.changePasswordHash(passwordEncoder.encode(newPassword));
+		return owner;
+	}
+
 	private Owner load(long ownerId) {
 		return owners.findById(ownerId)
 			.orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "OWNER_NOT_FOUND", "Conta não encontrada."));

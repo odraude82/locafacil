@@ -1,5 +1,6 @@
 package br.com.locafacil.auth;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.locafacil.owner.NewPassword;
 import br.com.locafacil.owner.OwnerDtos.OwnerResponse;
 import br.com.locafacil.owner.OwnerDtos.SignupRequest;
 import br.com.locafacil.owner.OwnerService;
@@ -37,6 +39,9 @@ class AuthController {
 	record ForgotPasswordRequest(
 			@NotBlank(message = "Informe seu e-mail.") @Email(message = "E-mail inválido.") @Size(max = 254,
 					message = "E-mail muito longo.") String email) {
+	}
+
+	record ResetPasswordRequest(@Nullable String token, @NewPassword String newPassword) {
 	}
 
 	private final OwnerService owners;
@@ -97,6 +102,13 @@ class AuthController {
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	void forgotPassword(@Valid @RequestBody ForgotPasswordRequest body) {
 		passwordReset.requestLink(body.email());
+	}
+
+	/** Não faz login: o locador entra com a senha nova (R-010.5). */
+	@PostMapping("/reset-password")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void resetPassword(@Valid @RequestBody ResetPasswordRequest body) {
+		passwordReset.reset(body.token(), body.newPassword());
 	}
 
 	@GetMapping("/me")

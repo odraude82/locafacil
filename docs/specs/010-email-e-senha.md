@@ -34,8 +34,8 @@ e-mail do sistema e limita o abuso das rotas públicas por IP.
   depois do `#` (`/redefinir-senha#token=…`), parte que o navegador não envia ao servidor.
 - **R-010.4 — Endereço do link.** Montado com o endereço configurado em `APP_BASE_URL`, nunca com o
   cabeçalho `Host` da requisição (que pode ser forjado para desviar o token).
-- **R-010.5 — Nova senha.** Mesma regra do cadastro: de 8 a 64 caracteres. Senha inválida não
-  consome o link. Redefinir não faz login: o locador entra com a senha nova (decisão 4).
+- **R-010.5 — Nova senha.** Mesma regra do cadastro: de 8 a 64 caracteres, até 72 bytes em
+  UTF-8 (limite do BCrypt; letra acentuada ocupa 2). Senha inválida não consome o link. Redefinir não faz login: o locador entra com a senha nova (decisão 4).
 
 ### Trocar a senha logado
 
@@ -156,7 +156,7 @@ Backend (os testes usam o relógio fixo e um envio de e-mail falso):
 - **CA-010.4** — Dado um link já usado, vencido (mais de 1 hora), substituído por outro ou
   inexistente, quando se redefine, então responde 400 `INVALID_RESET_TOKEN` e a senha não muda.
 - **CA-010.5** — Dado um link válido, quando a nova senha tem menos de 8 ou mais de 64 caracteres,
-  então responde 400 e o link continua valendo.
+  ou mais de 72 bytes, então responde 400 e o link continua valendo.
 - **CA-010.6** — Dado um pedido de link, então o banco contém o hash e não o token.
 - **CA-010.7** — Dadas duas sessões abertas, quando a senha é redefinida pelo link, então as duas
   passam a responder 401.
@@ -211,7 +211,7 @@ Respondidas em 2026-12-15 (todas as recomendações aprovadas):
   envia em segundo plano depois da transação. Critérios: CA-010.15.
 - [x] **T-010.2** — Pedido de link: migração V8, geração e hash do token, `forgot-password`, e-mail
   com o link e limite por e-mail. Critérios: CA-010.1, CA-010.2, CA-010.6, CA-010.11.
-- [ ] **T-010.3** — Redefinição: `reset-password` com uso único, fim do bloqueio de login e aviso de
+- [x] **T-010.3** — Redefinição: `reset-password` com uso único, fim do bloqueio de login e aviso de
   senha alterada. Critérios: CA-010.3, CA-010.4, CA-010.5, CA-010.14, CA-010.10 (redefinição).
 - [ ] **T-010.4** — Encerrar as sessões da conta, com opção de manter a atual, e usar na
   redefinição. Critérios: CA-010.7.

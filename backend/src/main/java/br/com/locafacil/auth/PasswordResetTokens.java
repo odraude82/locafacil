@@ -2,6 +2,7 @@ package br.com.locafacil.auth;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Optional;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -28,6 +29,22 @@ class PasswordResetTokens {
 			.param("tokenHash", tokenHash)
 			.param("expiresAt", Timestamp.from(expiresAt))
 			.update();
+	}
+
+	/**
+	 * Apaga o link, se existir e ainda valer, e devolve o locador. Apagar e conferir no mesmo comando
+	 * garante o uso único mesmo com dois pedidos simultâneos.
+	 */
+	Optional<Long> consume(String tokenHash, Instant now) {
+		return jdbc.sql("""
+				delete from password_reset_tokens
+				where token_hash = :tokenHash and expires_at > :now
+				returning owner_id
+				""")
+			.param("tokenHash", tokenHash)
+			.param("now", Timestamp.from(now))
+			.query(Long.class)
+			.optional();
 	}
 
 }

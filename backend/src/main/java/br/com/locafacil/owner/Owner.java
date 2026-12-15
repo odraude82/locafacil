@@ -78,6 +78,10 @@ public class Owner {
 		this.name = name;
 	}
 
+	void changePasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
 	void changePixKey(@Nullable PixKeyType type, @Nullable String key) {
 		this.pixKeyType = type;
 		this.pixKey = key;

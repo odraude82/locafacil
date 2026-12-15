@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -20,6 +21,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mail.MailSendException;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -41,6 +43,8 @@ import jakarta.mail.internet.MimeMessage;
 class PasswordResetFlowTest {
 
 	private static final String PASSWORD = "senha-segura-123";
+
+	private static final String NEW_PASSWORD = "senha-nova-456";
 
 	private static final Pattern LINK = Pattern
 		.compile("http://localhost:4200/redefinir-senha#token=([A-Za-z0-9_-]{43})");
@@ -138,6 +142,142 @@ class PasswordResetFlowTest {
 	}
 
 	@Test
+	@DisplayName("CA-010.3: com o link válido, a senha nova entra e a antiga não")
+	void resetsPassword() throws Exception {
+		String email = signup("Ana");
+		String token = requestToken(email);
+
+		MvcTestResult result = reset(token, NEW_PASSWORD);
+
+		assertThat(result).hasStatus(HttpStatus.NO_CONTENT);
+		assertThat(result.getMvcResult().getRequest().getSession(false)).as("não faz login").isNull();
+		assertThat(login(email, NEW_PASSWORD)).hasStatusOk();
+		assertThat(login(email, PASSWORD)).hasStatus(HttpStatus.UNAUTHORIZED);
+	}
+
+	@Test
+	@DisplayName("CA-010.4: link já usado é recusado")
+	void rejectsUsedToken() throws Exception {
+		String email = signup("Ana");
+		String token = requestToken(email);
+		assertThat(reset(token, NEW_PASSWORD)).hasStatus(HttpStatus.NO_CONTENT);
+
+		assertInvalidToken(reset(token, "outra-senha-789"));
+
+		assertThat(login(email, NEW_PASSWORD)).hasStatusOk();
+	}
+
+	@Test
+	@DisplayName("CA-010.4: link vale até 1 hora; depois é recusado")
+	void rejectsExpiredToken() throws Exception {
+		String email = signup("Ana");
+		String token = requestToken(email);
+		clock.advance(Duration.ofHours(1));
+
+		assertInvalidToken(reset(token, NEW_PASSWORD));
+
+		assertThat(login(email, PASSWORD)).hasStatusOk();
+	}
+
+	@Test
+	@DisplayName("CA-010.4: link substituído por outro é recusado, e o novo vale")
+	void rejectsReplacedToken() throws Exception {
+		String email = signup("Ana");
+		String first = requestToken(email);
+		forgot(email);
+		String second = tokenIn(awaitEmails(email, 2).getLast());
+
+		assertInvalidToken(reset(first, NEW_PASSWORD));
+
+		assertThat(login(email, PASSWORD)).hasStatusOk();
+		assertThat(reset(second, NEW_PASSWORD)).hasStatus(HttpStatus.NO_CONTENT);
+	}
+
+	@Test
+	@DisplayName("CA-010.4: link inexistente, vazio ou ausente é recusado")
+	void rejectsUnknownToken() {
+		assertInvalidToken(reset(ResetToken.generate(), NEW_PASSWORD));
+		assertInvalidToken(reset("", NEW_PASSWORD));
+		assertInvalidToken(post("/api/v1/auth/reset-password", "{\"newPassword\": \"%s\"}".formatted(NEW_PASSWORD)));
+	}
+
+	@Test
+	@DisplayName("CA-010.5: senha nova curta ou longa demais responde 400 e não gasta o link")
+	void invalidPasswordKeepsToken() throws Exception {
+		String email = signup("Ana");
+		String token = requestToken(email);
+
+		for (String invalid : List.of("1234567", "a".repeat(65))) {
+			assertThat(reset(token, invalid)).hasStatus(HttpStatus.BAD_REQUEST)
+				.bodyJson()
+				.extractingPath("$.errors.newPassword")
+				.isEqualTo("A senha deve ter entre 8 e 64 caracteres.");
+		}
+
+		assertThat(reset(token, NEW_PASSWORD)).hasStatus(HttpStatus.NO_CONTENT);
+	}
+
+	@Test
+	@DisplayName("CA-010.10: depois de redefinir, sai o aviso de senha alterada")
+	void notifiesPasswordChange() throws Exception {
+		clock.setToday(LocalDate.of(2026, 12, 15));
+		String email = signup("Ana Souza");
+
+		reset(requestToken(email), NEW_PASSWORD);
+
+		MimeMessage notice = awaitEmails(email, 2).getLast();
+		assertThat(notice.getSubject()).isEqualTo("Sua senha foi alterada");
+		assertThat(contentOf(notice)).contains("Olá, Ana!", "15/12/2026, às 10:00", "http://localhost:4200/esqueci-senha");
+	}
+
+	@Test
+	@DisplayName("CA-010.10: se o aviso falhar ao redefinir, a senha nova continua valendo")
+	void noticeFailureKeepsNewPassword() throws Exception {
+		String email = signup("Ana");
+		String token = requestToken(email);
+		mail.failWith(new MailSendException("fora do ar"));
+
+		assertThat(reset(token, NEW_PASSWORD)).hasStatus(HttpStatus.NO_CONTENT);
+
+		assertThat(login(email, NEW_PASSWORD)).hasStatusOk();
+	}
+
+	@Test
+	@DisplayName("CA-010.14: redefinir libera na hora o login bloqueado por senhas erradas")
+	void resetUnblocksLogin() throws Exception {
+		String email = signup("Ana");
+		for (int i = 0; i < LoginAttemptLimiter.MAX_FAILURES; i++) {
+			login(email, "senha-errada-123");
+		}
+		assertThat(login(email, PASSWORD)).hasStatus(HttpStatus.TOO_MANY_REQUESTS);
+
+		reset(requestToken(email), NEW_PASSWORD);
+
+		assertThat(login(email, NEW_PASSWORD)).hasStatusOk();
+	}
+
+	@Test
+	@DisplayName("CA-010.5: senha acima de 72 bytes (muitos acentos) responde 400 na redefinição e no cadastro")
+	void rejectsPasswordTooLongForBcrypt() throws Exception {
+		String tooLong = "é".repeat(37);
+		String message = "Senha longa demais. Use menos letras acentuadas ou símbolos.";
+		String token = requestToken(signup("Ana"));
+
+		assertThat(reset(token, tooLong)).hasStatus(HttpStatus.BAD_REQUEST)
+			.bodyJson()
+			.extractingPath("$.errors.newPassword")
+			.isEqualTo(message);
+		assertThat(post("/api/v1/auth/signup", """
+				{"name": "Ana", "email": "%s", "password": "%s"}
+				""".formatted(uniqueEmail(), tooLong))).hasStatus(HttpStatus.BAD_REQUEST)
+			.bodyJson()
+			.extractingPath("$.errors.password")
+			.isEqualTo(message);
+
+		assertThat(reset(token, "é".repeat(36))).hasStatus(HttpStatus.NO_CONTENT);
+	}
+
+	@Test
 	@DisplayName("Pedido com e-mail inválido responde 400 com a mensagem do campo")
 	void rejectsInvalidEmail() {
 		assertThat(forgot("nao-e-email")).hasStatus(HttpStatus.BAD_REQUEST)
@@ -152,6 +292,31 @@ class PasswordResetFlowTest {
 				{"name": "%s", "email": "%s", "password": "%s"}
 				""".formatted(name, email, PASSWORD))).hasStatus(HttpStatus.CREATED);
 		return email;
+	}
+
+	/** Pede o primeiro link da conta e devolve o token que chegou por e-mail. */
+	private String requestToken(String email) throws Exception {
+		forgot(email);
+		return tokenIn(awaitEmails(email, 1).getFirst());
+	}
+
+	private MvcTestResult reset(String token, String newPassword) {
+		return post("/api/v1/auth/reset-password", """
+				{"token": "%s", "newPassword": "%s"}
+				""".formatted(token, newPassword));
+	}
+
+	private MvcTestResult login(String email, String password) {
+		return post("/api/v1/auth/login", """
+				{"email": "%s", "password": "%s"}
+				""".formatted(email, password));
+	}
+
+	private static void assertInvalidToken(MvcTestResult result) {
+		assertThat(result).hasStatus(HttpStatus.BAD_REQUEST)
+			.bodyJson()
+			.extractingPath("$.code")
+			.isEqualTo("INVALID_RESET_TOKEN");
 	}
 
 	private MvcTestResult forgot(String email) {
