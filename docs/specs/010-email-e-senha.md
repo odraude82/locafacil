@@ -28,6 +28,8 @@ e-mail do sistema e limita o abuso das rotas públicas por IP.
   conta, e não espera o envio, para não revelar quem é cliente nem pelo tempo de resposta.
 - **R-010.2 — Link.** Se a conta existe, o sistema envia um link com token aleatório de 32 bytes. O
   token vale 1 hora e para um único uso (decisão 3). Um novo pedido invalida o link anterior.
+  A saudação usa só o primeiro nome, e apenas se tiver só letras, hífen ou apóstrofo; senão, "Olá!".
+  Sem isso, alguém criaria uma conta com o e-mail de outra pessoa e mandaria um link no campo nome.
 - **R-010.3 — Guarda do token.** O banco guarda só o hash SHA-256 do token. No link, o token vai
   depois do `#` (`/redefinir-senha#token=…`), parte que o navegador não envia ao servidor.
 - **R-010.4 — Endereço do link.** Montado com o endereço configurado em `APP_BASE_URL`, nunca com o
@@ -139,7 +141,7 @@ E-mails, em texto simples e HTML sem imagens:
 
 | Assunto | Conteúdo |
 |---|---|
-| Crie uma nova senha no zéAluguel | Saudação com o nome, link, validade de 1 hora e "Se não foi você, ignore este e-mail: sua senha continua a mesma." |
+| Crie uma nova senha no zéAluguel | Saudação com o primeiro nome (R-010.2), link, validade de 1 hora e "Se não foi você, ignore este e-mail: sua senha continua a mesma." |
 | Sua senha foi alterada | Data e hora (America/Sao_Paulo) e "Se não foi você, crie uma nova senha agora", com o link para `/esqueci-senha` |
 
 ## Critérios de aceite
@@ -207,7 +209,7 @@ Respondidas em 2026-12-15 (todas as recomendações aprovadas):
 - [x] **T-010.1** — Envio de e-mail: `spring-boot-starter-mail`, Mailpit no `docker-compose.yml`,
   variáveis novas (`application.yml`, `.env.sample`, `AGENTS.md`) e o serviço em `notification`, que
   envia em segundo plano depois da transação. Critérios: CA-010.15.
-- [ ] **T-010.2** — Pedido de link: migração V8, geração e hash do token, `forgot-password`, e-mail
+- [x] **T-010.2** — Pedido de link: migração V8, geração e hash do token, `forgot-password`, e-mail
   com o link e limite por e-mail. Critérios: CA-010.1, CA-010.2, CA-010.6, CA-010.11.
 - [ ] **T-010.3** — Redefinição: `reset-password` com uso único, fim do bloqueio de login e aviso de
   senha alterada. Critérios: CA-010.3, CA-010.4, CA-010.5, CA-010.14, CA-010.10 (redefinição).

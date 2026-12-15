@@ -22,7 +22,9 @@ import br.com.locafacil.shared.BusinessException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -30,6 +32,11 @@ class AuthController {
 
 	record LoginRequest(@NotBlank(message = "Informe seu e-mail.") String email,
 			@NotBlank(message = "Informe sua senha.") String password) {
+	}
+
+	record ForgotPasswordRequest(
+			@NotBlank(message = "Informe seu e-mail.") @Email(message = "E-mail inválido.") @Size(max = 254,
+					message = "E-mail muito longo.") String email) {
 	}
 
 	private final OwnerService owners;
@@ -40,12 +47,16 @@ class AuthController {
 
 	private final LoginAttemptLimiter limiter;
 
+	private final PasswordResetService passwordReset;
+
 	AuthController(OwnerService owners, AuthenticationManager authenticationManager,
-			SecurityContextRepository securityContextRepository, LoginAttemptLimiter limiter) {
+			SecurityContextRepository securityContextRepository, LoginAttemptLimiter limiter,
+			PasswordResetService passwordReset) {
 		this.owners = owners;
 		this.authenticationManager = authenticationManager;
 		this.securityContextRepository = securityContextRepository;
 		this.limiter = limiter;
+		this.passwordReset = passwordReset;
 	}
 
 	@PostMapping("/signup")
@@ -79,6 +90,13 @@ class AuthController {
 		limiter.reset(email);
 		startSession(authentication, request, response);
 		return owners.profile(((OwnerPrincipal) authentication.getPrincipal()).id());
+	}
+
+	/** Mesma resposta com ou sem conta, para não revelar quem é cliente (R-010.1). */
+	@PostMapping("/forgot-password")
+	@ResponseStatus(HttpStatus.ACCEPTED)
+	void forgotPassword(@Valid @RequestBody ForgotPasswordRequest body) {
+		passwordReset.requestLink(body.email());
 	}
 
 	@GetMapping("/me")
