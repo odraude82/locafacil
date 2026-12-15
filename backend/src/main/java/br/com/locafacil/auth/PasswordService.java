@@ -16,10 +16,11 @@ import br.com.locafacil.auth.OwnerSessions.EndSessions;
 import br.com.locafacil.owner.OwnerRepository;
 import br.com.locafacil.owner.OwnerService;
 import br.com.locafacil.shared.BusinessException;
+import jakarta.servlet.http.HttpSession;
 
-/** "Esqueci minha senha" (spec 010). */
+/** "Esqueci minha senha" e troca de senha (spec 010). */
 @Service
-class PasswordResetService {
+class PasswordService {
 
 	static final Duration TOKEN_VALIDITY = Duration.ofHours(1);
 
@@ -41,7 +42,7 @@ class PasswordResetService {
 
 	private final SlidingWindowLimiter requests;
 
-	PasswordResetService(OwnerRepository ownerRepository, OwnerService owners, PasswordResetTokens tokens,
+	PasswordService(OwnerRepository ownerRepository, OwnerService owners, PasswordResetTokens tokens,
 			PasswordEmails emails, LoginAttemptLimiter loginAttempts, ApplicationEventPublisher events, Clock clock) {
 		this.ownerRepository = ownerRepository;
 		this.owners = owners;
@@ -78,9 +79,28 @@ class PasswordResetService {
 			.flatMap(value -> tokens.consume(ResetToken.hash(value), clock.instant()))
 			.orElseThrow(() -> new BusinessException(HttpStatus.BAD_REQUEST, "INVALID_RESET_TOKEN",
 					"Este link não é válido ou já venceu. Peça um novo."));
+		changeTo(ownerId, newPassword, null);
+	}
+
+	/** Troca a senha do locador logado; a sessão atual continua, as outras são encerradas. */
+	@Transactional
+	void change(OwnerPrincipal principal, String currentPassword, String newPassword, HttpSession session) {
+		// Mesmo limite do login: com a sessão aberta, também não dá para adivinhar a senha.
+		if (loginAttempts.isBlocked(principal.getUsername())) {
+			throw LoginAttemptLimiter.tooManyAttempts();
+		}
+		if (!owners.hasPassword(principal.id(), currentPassword)) {
+			loginAttempts.recordFailure(principal.getUsername());
+			throw new BusinessException(HttpStatus.BAD_REQUEST, "WRONG_PASSWORD", "A senha atual está incorreta.");
+		}
+		tokens.delete(principal.id());
+		changeTo(principal.id(), newPassword, session);
+	}
+
+	private void changeTo(long ownerId, String newPassword, @Nullable HttpSession keep) {
 		var owner = owners.changePassword(ownerId, newPassword);
 		loginAttempts.reset(owner.getEmail());
-		events.publishEvent(new EndSessions(ownerId, null));
+		events.publishEvent(new EndSessions(ownerId, keep));
 		events.publishEvent(emails.passwordChanged(owner, ZonedDateTime.now(clock)));
 	}
 

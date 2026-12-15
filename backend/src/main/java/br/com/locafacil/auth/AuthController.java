@@ -52,18 +52,18 @@ class AuthController {
 
 	private final LoginAttemptLimiter limiter;
 
-	private final PasswordResetService passwordReset;
+	private final PasswordService passwords;
 
 	private final OwnerSessions sessions;
 
 	AuthController(OwnerService owners, AuthenticationManager authenticationManager,
 			SecurityContextRepository securityContextRepository, LoginAttemptLimiter limiter,
-			PasswordResetService passwordReset, OwnerSessions sessions) {
+			PasswordService passwords, OwnerSessions sessions) {
 		this.owners = owners;
 		this.authenticationManager = authenticationManager;
 		this.securityContextRepository = securityContextRepository;
 		this.limiter = limiter;
-		this.passwordReset = passwordReset;
+		this.passwords = passwords;
 		this.sessions = sessions;
 	}
 
@@ -83,8 +83,7 @@ class AuthController {
 			HttpServletResponse response) {
 		String email = OwnerService.normalizeEmail(body.email());
 		if (limiter.isBlocked(email)) {
-			throw new BusinessException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_LOGIN_ATTEMPTS",
-					"Muitas tentativas. Aguarde alguns minutos e tente de novo.");
+			throw LoginAttemptLimiter.tooManyAttempts();
 		}
 		Authentication authentication;
 		try {
@@ -104,14 +103,14 @@ class AuthController {
 	@PostMapping("/forgot-password")
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	void forgotPassword(@Valid @RequestBody ForgotPasswordRequest body) {
-		passwordReset.requestLink(body.email());
+		passwords.requestLink(body.email());
 	}
 
 	/** Não faz login: o locador entra com a senha nova (R-010.5). */
 	@PostMapping("/reset-password")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	void resetPassword(@Valid @RequestBody ResetPasswordRequest body) {
-		passwordReset.reset(body.token(), body.newPassword());
+		passwords.reset(body.token(), body.newPassword());
 	}
 
 	@GetMapping("/me")

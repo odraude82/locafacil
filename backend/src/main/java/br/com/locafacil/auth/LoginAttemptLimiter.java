@@ -3,7 +3,10 @@ package br.com.locafacil.auth;
 import java.time.Clock;
 import java.time.Duration;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+
+import br.com.locafacil.shared.BusinessException;
 
 /**
  * Limita tentativas de login com senha errada por e-mail.
@@ -31,6 +34,11 @@ class LoginAttemptLimiter {
 
 	void reset(String email) {
 		failures.reset(email);
+	}
+
+	static BusinessException tooManyAttempts() {
+		return new BusinessException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_LOGIN_ATTEMPTS",
+				"Muitas tentativas. Aguarde alguns minutos e tente de novo.");
 	}
 
 }

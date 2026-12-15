@@ -69,6 +69,11 @@ public class OwnerService {
 		return OwnerResponse.from(owner);
 	}
 
+	@Transactional(readOnly = true)
+	public boolean hasPassword(long ownerId, String password) {
+		return passwordEncoder.matches(password, load(ownerId).getPasswordHash());
+	}
+
 	@Transactional
 	public Owner changePassword(long ownerId, String newPassword) {
 		var owner = load(ownerId);

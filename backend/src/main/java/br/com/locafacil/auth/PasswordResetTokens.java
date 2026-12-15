@@ -47,4 +47,8 @@ class PasswordResetTokens {
 			.optional();
 	}
 
+	void delete(long ownerId) {
+		jdbc.sql("delete from password_reset_tokens where owner_id = :ownerId").param("ownerId", ownerId).update();
+	}
+
 }

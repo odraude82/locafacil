@@ -42,7 +42,7 @@ import jakarta.mail.internet.MimeMessage;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import({ TestcontainersConfiguration.class, MutableClockConfiguration.class, FakeMailConfiguration.class })
-class PasswordResetFlowTest {
+class PasswordFlowTest {
 
 	private static final String PASSWORD = "senha-segura-123";
 
@@ -262,6 +262,63 @@ class PasswordResetFlowTest {
 	}
 
 	@Test
+	@DisplayName("CA-010.8: trocar logado mantém a sessão atual, encerra as outras e invalida o link pendente")
+	void changeKeepsOnlyCurrentSession() throws Exception {
+		String email = signup("Ana");
+		MockHttpSession current = sessionOf(login(email, PASSWORD));
+		MockHttpSession other = sessionOf(login(email, PASSWORD));
+		String pendingToken = requestToken(email);
+
+		assertThat(change(current, PASSWORD, NEW_PASSWORD)).hasStatus(HttpStatus.NO_CONTENT);
+
+		assertThat(me(current)).hasStatusOk();
+		assertThat(me(other)).hasStatus(HttpStatus.UNAUTHORIZED);
+		assertInvalidToken(reset(pendingToken, "outra-senha-789"));
+		assertThat(login(email, NEW_PASSWORD)).hasStatusOk();
+		assertThat(login(email, PASSWORD)).hasStatus(HttpStatus.UNAUTHORIZED);
+	}
+
+	@Test
+	@DisplayName("CA-010.9: senha atual errada responde 400 e nada muda; depois de 5 erros, 429")
+	void changeRequiresCurrentPassword() {
+		String email = signup("Ana");
+		MockHttpSession session = sessionOf(login(email, PASSWORD));
+
+		for (int i = 0; i < LoginAttemptLimiter.MAX_FAILURES; i++) {
+			assertThat(change(session, "senha-errada-123", NEW_PASSWORD)).hasStatus(HttpStatus.BAD_REQUEST)
+				.bodyJson()
+				.extractingPath("$.code")
+				.isEqualTo("WRONG_PASSWORD");
+		}
+
+		assertThat(change(session, PASSWORD, NEW_PASSWORD)).hasStatus(HttpStatus.TOO_MANY_REQUESTS);
+		clock.advance(LoginAttemptLimiter.WINDOW);
+		assertThat(login(email, NEW_PASSWORD)).hasStatus(HttpStatus.UNAUTHORIZED);
+		assertThat(login(email, PASSWORD)).hasStatusOk();
+	}
+
+	@Test
+	@DisplayName("CA-010.9: trocar a senha sem sessão responde 401")
+	void changeRequiresSession() {
+		assertThat(change(new MockHttpSession(), PASSWORD, NEW_PASSWORD)).hasStatus(HttpStatus.UNAUTHORIZED);
+	}
+
+	@Test
+	@DisplayName("CA-010.10: depois de trocar logado, sai o aviso; se ele falhar, a senha nova continua valendo")
+	void changeNotifies() throws Exception {
+		String email = signup("Ana");
+		MockHttpSession session = sessionOf(login(email, PASSWORD));
+
+		change(session, PASSWORD, NEW_PASSWORD);
+
+		assertThat(awaitEmails(email, 1).getFirst().getSubject()).isEqualTo("Sua senha foi alterada");
+
+		mail.failWith(new MailSendException("fora do ar"));
+		assertThat(change(session, NEW_PASSWORD, "outra-senha-789")).hasStatus(HttpStatus.NO_CONTENT);
+		assertThat(login(email, "outra-senha-789")).hasStatusOk();
+	}
+
+	@Test
 	@DisplayName("CA-010.14: redefinir libera na hora o login bloqueado por senhas erradas")
 	void resetUnblocksLogin() throws Exception {
 		String email = signup("Ana");
@@ -329,6 +386,18 @@ class PasswordResetFlowTest {
 		return post("/api/v1/auth/login", """
 				{"email": "%s", "password": "%s"}
 				""".formatted(email, password));
+	}
+
+	private MvcTestResult change(MockHttpSession session, String currentPassword, String newPassword) {
+		return mvc.put()
+			.uri("/api/v1/owners/me/password")
+			.session(session)
+			.with(RealCsrf.token(mvc))
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"currentPassword": "%s", "newPassword": "%s"}
+					""".formatted(currentPassword, newPassword))
+			.exchange();
 	}
 
 	private MvcTestResult me(MockHttpSession session) {
