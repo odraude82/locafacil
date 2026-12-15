@@ -97,6 +97,7 @@ Dependência nova: `spring-boot-starter-mail`. Variáveis novas:
 | `MAIL_FROM` | remetente | `zéAluguel <nao-responda@zealuguel.com.br>` |
 | `SMTP_HOST`, `SMTP_PORT` | servidor | Mailpit, `localhost:1025` |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | credenciais (segredos no Fly.io) | vazias |
+| `SMTP_STARTTLS_REQUIRED` | recusa enviar sem criptografia; `true` na imagem de produção | `false` |
 
 O `docker-compose.yml` ganha o Mailpit, com a caixa de entrada em `http://localhost:8025`.
 
@@ -203,7 +204,7 @@ Respondidas em 2026-12-15 (todas as recomendações aprovadas):
 
 ## Tarefas
 
-- [ ] **T-010.1** — Envio de e-mail: `spring-boot-starter-mail`, Mailpit no `docker-compose.yml`,
+- [x] **T-010.1** — Envio de e-mail: `spring-boot-starter-mail`, Mailpit no `docker-compose.yml`,
   variáveis novas (`application.yml`, `.env.sample`, `AGENTS.md`) e o serviço em `notification`, que
   envia em segundo plano depois da transação. Critérios: CA-010.15.
 - [ ] **T-010.2** — Pedido de link: migração V8, geração e hash do token, `forgot-password`, e-mail

@@ -161,9 +161,11 @@ document_contents (document_id, content bytea)   -- arquivo no Postgres; docs/sp
 
 Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `docker-compose.yml` (Postgres 18).
 
-- Banco local: `docker compose up -d` (db/usuário/senha `locafacil`, porta 5432)
+- Banco e e-mail locais: `docker compose up -d` (Postgres: db/usuário/senha `locafacil`, porta 5432;
+  Mailpit: captura os e-mails, caixa de entrada em http://localhost:8025)
 - Backend: `cd backend && ./mvnw spring-boot:run` (porta 8080; variáveis `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
-  `CPF_ENCRYPTION_KEY`). Em desenvolvimento, as variáveis ficam em `backend/.env` (fora do git): copie
+  `CPF_ENCRYPTION_KEY`; e-mail: `APP_BASE_URL`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`,
+  `SMTP_PASSWORD`, `SMTP_STARTTLS_REQUIRED`, com padrões para o Mailpit). Em desenvolvimento, as variáveis ficam em `backend/.env` (fora do git): copie
   `backend/.env.sample` e gere a chave com `openssl rand -base64 32`. Sem a chave, o backend não sobe.
 - Testes backend: `cd backend && ./mvnw test` (usa Testcontainers — precisa do Docker)
 - Frontend: `cd frontend && npm start` (porta 4200; `/api` é redirecionado para 8080 via `proxy.conf.json`)
@@ -173,7 +175,7 @@ Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `doc
   sobe backend e frontend se não estiverem rodando). Testes em `frontend/e2e/*.e2e.ts`.
 - Imagem de produção: `docker build -t zealuguel .` na raiz (`Dockerfile`: build do Angular copiado para
   `classpath:/static` e servido pelo backend em `shared/SpaWebConfig`; testes não rodam no build, ficam no CI).
-  Variáveis: as do backend; `SESSION_COOKIE_SECURE` já vem `true` na imagem.
+  Variáveis: as do backend; `SESSION_COOKIE_SECURE` e `SMTP_STARTTLS_REQUIRED` já vêm `true` na imagem.
 - Fly.io: produção `fly deploy --ha=false` (`fly.toml`, app `zealuguel`); homologação
   `fly deploy -c fly.hml.toml --ha=false` (app `zealuguel-hml`, banco e segredos próprios); página
   "Em Construção" no lugar do sistema em produção: `fly deploy -c fly.maintenance.toml --ha=false` (`maintenance/`).
