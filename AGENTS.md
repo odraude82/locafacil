@@ -12,7 +12,9 @@ Referência de mercado: Rentos (rentos.com.br). Inspiração de funcionalidades 
 textos, identidade visual e modelos de contrato devem ser próprios.
 
 Diferenciais iniciais:
-- Preço: grátis até 2 imóveis; R$ 29,90 por imóvel adicional por mês (decidido em 2026-12-13, spec 009).
+- Preço: no lançamento, grátis e limitado a 1 imóvel por locador; mais imóveis só quando houver cobrança
+  (decidido em 2026-12-15). Substitui o preço da spec 009 (grátis até 2 imóveis; R$ 29,90 por adicional),
+  que a página inicial ainda mostra: limite e página mudam em spec própria, antes do lançamento.
 - Simplicidade radical: poucas telas, poucos campos obrigatórios.
 - Ferramentas gratuitas para atrair tráfego (calculadora de reajuste etc.) — pós-MVP.
 
@@ -136,6 +138,7 @@ document_contents (document_id, content bytea)   -- arquivo no Postgres; docs/sp
 
 - Toda funcionalidade nova começa por uma spec em `docs/specs/NNN-nome.md` (modelo e fluxo em
   `docs/specs/README.md`). Não implementar enquanto a spec tiver "Decisões em aberto" sem resposta.
+- Spec aprovada, antes do código: quebrar a implementação em tarefas (`T-NNN.k`) na própria spec.
 - Cada critério de aceite (`CA-NNN.k`) tem pelo menos um teste com o id no nome, escrito antes da
   implementação. Backend: `@Tag("spec-NNN")` na classe e `@DisplayName("CA-NNN.k: ...")`.
 - Pronto = `scripts/validate-spec.sh NNN` passa (todos os critérios com teste e verdes).

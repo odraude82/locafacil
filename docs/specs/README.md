@@ -9,9 +9,23 @@ saber que está pronto**; o código vem depois.
    preencher. Status: `Rascunho`.
 2. **Decisões** — o dono do produto responde as "Decisões em aberto". As respostas viram regras
    (R-NNN.k) e critérios de aceite (CA-NNN.k). Status: `Aprovada`. Nada de código antes disso.
-3. **Validador** — escrever os testes dos critérios de aceite. Eles falham (não há implementação).
-4. **Implementação** — até `scripts/validate-spec.sh NNN` passar. Status: `Implementada`.
+3. **Tarefas** — com a spec aprovada, preencher a seção "Tarefas" dela (ver abaixo). Nada de código
+   antes disso.
+4. **Implementação** — uma tarefa por vez: escrever os testes dos critérios dela (eles falham),
+   implementar até passarem, marcar a tarefa e fazer o commit. No fim, `scripts/validate-spec.sh NNN`
+   passa. Status: `Implementada`.
 5. **PR** — com a spec, os testes e o código. Mudou a regra no caminho? Atualize a spec no mesmo PR.
+
+## Tarefas
+
+A spec diz o que fazer; as tarefas dizem em que ordem. Ficam na própria spec, da 010 em diante.
+
+- Cada tarefa cabe em uma sessão de 1 a 2 horas e deixa o projeto compilando e com os testes verdes.
+- Cada uma cita os critérios que entrega. Todo critério da spec aparece em pelo menos uma tarefa;
+  tarefa sem critério (ex.: configuração) diz como conferir que está pronta.
+- A ordem respeita as dependências: banco e regras, API, telas.
+- Formato: `- [ ] **T-010.1** — O que fazer. Critérios: CA-010.1, CA-010.2.`
+- Tarefa não cria regra. Se faltar uma, a spec é atualizada primeiro.
 
 ## Identificadores
 

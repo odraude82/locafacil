@@ -43,6 +43,12 @@ Perguntas para o dono do produto. Cada uma com uma recomendação; a resposta vi
 
 1. ... **Recomendação:** ...
 
+## Tarefas
+
+Preencher depois da aprovação (ver README).
+
+- [ ] **T-NNN.1** — ... Critérios: CA-NNN.1.
+
 ## Histórico
 
 - AAAA-MM-DD — rascunho.
