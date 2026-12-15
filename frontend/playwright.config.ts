@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Testes de tela (E2E). Sobem backend e frontend sozinhos se ainda não estiverem rodando;
- * o Postgres precisa estar no ar (`docker compose up -d`) e o backend precisa da
+ * o Postgres e o Mailpit precisam estar no ar (`docker compose up -d`) e o backend precisa da
  * CPF_ENCRYPTION_KEY (backend/.env em desenvolvimento).
  */
 export default defineConfig({

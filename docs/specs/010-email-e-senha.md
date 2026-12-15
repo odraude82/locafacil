@@ -222,7 +222,7 @@ Respondidas em 2026-12-15 (todas as recomendações aprovadas):
   sessões e do link pendente, e aviso. Critérios: CA-010.8, CA-010.9, CA-010.10 (troca).
 - [x] **T-010.6** — Limites por IP nas quatro ações, cabeçalho de IP configurável (`Fly-Client-IP`
   nos dois `fly*.toml` do sistema) e descarte dos registros vencidos. Critérios: CA-010.12, CA-010.13.
-- [ ] **T-010.7** — Telas `/esqueci-senha` e `/redefinir-senha`, link em "Entrar" e Mailpit no CI
+- [x] **T-010.7** — Telas `/esqueci-senha` e `/redefinir-senha`, link em "Entrar" e Mailpit no CI
   para os testes de tela. Critérios: CA-010.16, CA-010.17.
 - [ ] **T-010.8** — Seção "Trocar senha" em "Meus dados". Critérios: CA-010.18.
 - [ ] **T-010.9** — Homologação: passos de "Para publicar". Pronta quando o link chega no Gmail e no

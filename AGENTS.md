@@ -171,7 +171,7 @@ Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `doc
 - Frontend: `cd frontend && npm start` (porta 4200; `/api` é redirecionado para 8080 via `proxy.conf.json`)
 - Testes frontend: `cd frontend && npm run test:ci` (Vitest, execução única; `npm test` roda em modo watch)
 - Build frontend: `cd frontend && npx ng build`
-- Testes de tela: `cd frontend && npm run e2e` (Playwright; precisa do Postgres e da `CPF_ENCRYPTION_KEY`;
+- Testes de tela: `cd frontend && npm run e2e` (Playwright; precisa do Postgres, do Mailpit e da `CPF_ENCRYPTION_KEY`;
   sobe backend e frontend se não estiverem rodando). Testes em `frontend/e2e/*.e2e.ts`.
 - Imagem de produção: `docker build -t zealuguel .` na raiz (`Dockerfile`: build do Angular copiado para
   `classpath:/static` e servido pelo backend em `shared/SpaWebConfig`; testes não rodam no build, ficam no CI).

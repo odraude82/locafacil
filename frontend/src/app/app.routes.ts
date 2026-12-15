@@ -16,6 +16,17 @@ export const routes: Routes = [
     canMatch: [guestGuard],
     loadComponent: () => import('./features/auth/login').then((m) => m.Login),
   },
+  // Sem guarda: abrem com ou sem sessão (spec 010).
+  {
+    path: 'esqueci-senha',
+    title: 'Esqueci minha senha · zéAluguel',
+    loadComponent: () => import('./features/auth/forgot-password').then((m) => m.ForgotPassword),
+  },
+  {
+    path: 'redefinir-senha',
+    title: 'Criar nova senha · zéAluguel',
+    loadComponent: () => import('./features/auth/reset-password').then((m) => m.ResetPassword),
+  },
   {
     path: 'criar-conta',
     title: 'Criar conta · zéAluguel',

@@ -58,5 +58,5 @@ Se uma camada nem roda (ex.: erro de compilação), o validador avisa com ⚠️
 Com `--skip-e2e`, critérios que têm teste de tela aparecem como ⏭️ (pulado) e não reprovam a spec;
 antes do PR, rode sem a opção.
 
-Os testes de tela precisam do Postgres no ar (`docker compose up -d`) e da `CPF_ENCRYPTION_KEY`
+Os testes de tela precisam do Postgres e do Mailpit no ar (`docker compose up -d`) e da `CPF_ENCRYPTION_KEY`
 (`backend/.env`); o Playwright sobe backend e frontend se ainda não estiverem rodando.

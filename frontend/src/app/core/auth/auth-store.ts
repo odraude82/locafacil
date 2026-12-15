@@ -42,6 +42,20 @@ export class AuthStore {
     this.setOwner(await firstValueFrom(this.http.put<Owner>('/api/v1/owners/me', update)));
   }
 
+  async requestPasswordReset(email: string): Promise<void> {
+    await this.ensureLoaded(); // Garante o cookie XSRF-TOKEN: a tela abre sem passar por um guard.
+    await firstValueFrom(this.http.post<void>('/api/v1/auth/forgot-password', { email }));
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    await this.ensureLoaded();
+    await firstValueFrom(
+      this.http.post<void>('/api/v1/auth/reset-password', { token, newPassword }),
+    );
+    // O backend encerrou as sessões da conta; se havia uma aberta aqui, ela não vale mais.
+    await this.refresh();
+  }
+
   /** Usado quando a API responde 401 (sessão expirada). */
   clear(): void {
     this.ownerState.set(null);

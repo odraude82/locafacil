@@ -32,12 +32,25 @@ form {
   gap: 4px;
 }
 
-.form-error {
+.form-error,
+.form-success {
   margin: 0 0 16px;
   padding: 12px 16px;
   border-radius: 8px;
+}
+
+.form-error {
   background: var(--mat-sys-error-container);
   color: var(--mat-sys-on-error-container);
+}
+
+.form-success {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+.forgot {
+  align-self: flex-start;
 }
 
 button[type='submit'] {
