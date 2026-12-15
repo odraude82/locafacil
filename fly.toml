@@ -11,6 +11,8 @@ primary_region = "iad"
 [env]
   # Atrás do proxy do Fly.io: usa X-Forwarded-* (HTTPS e IP real do cliente).
   SERVER_FORWARD_HEADERS_STRATEGY = "native"
+  # IP do cliente para os limites por IP (o proxy do Fly sempre sobrescreve este cabeçalho).
+  CLIENT_IP_HEADER = "Fly-Client-IP"
   # Pool pequeno e sem conexões ociosas presas, para o Neon poder pausar quando não há uso.
   SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE = "5"
   SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE = "0"

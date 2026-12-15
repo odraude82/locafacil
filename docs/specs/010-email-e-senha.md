@@ -65,7 +65,9 @@ e-mail do sistema e limita o abuso das rotas públicas por IP.
 
 - **R-010.11 — IP real.** Atrás do Fly.io, o IP vem do cabeçalho `Fly-Client-IP`; em desenvolvimento,
   da conexão. Pegar o IP do proxy por engano bloquearia todos os clientes juntos, então isto precisa
-  ser conferido em homologação antes do lançamento.
+  ser conferido em homologação antes do lançamento. No IPv6, conta a rede /64, porque cada cliente
+  recebe uma inteira. Conexões do próprio computador (loopback) não contam: em desenvolvimento e nos
+  testes de tela, todas as contas saem do mesmo endereço.
 - **R-010.12 — Contadores em memória**, como o limite atual (uma instância só). Reiniciar o backend
   os zera. Registros vencidos são descartados, para a memória não crescer sem fim.
 
@@ -99,6 +101,7 @@ Dependência nova: `spring-boot-starter-mail`. Variáveis novas:
 | `MAIL_FROM` | remetente | `zéAluguel <nao-responda@zealuguel.com.br>` |
 | `SMTP_HOST`, `SMTP_PORT` | servidor | Mailpit, `localhost:1025` |
 | `SMTP_USERNAME`, `SMTP_PASSWORD` | credenciais (segredos no Fly.io) | vazias |
+| `CLIENT_IP_HEADER` | cabeçalho com o IP do cliente; `Fly-Client-IP` nos `fly*.toml` | vazia |
 | `SMTP_STARTTLS_REQUIRED` | recusa enviar sem criptografia; `true` na imagem de produção | `false` |
 
 O `docker-compose.yml` ganha o Mailpit, com a caixa de entrada em `http://localhost:8025`.
@@ -217,7 +220,7 @@ Respondidas em 2026-12-15 (todas as recomendações aprovadas):
   redefinição. Critérios: CA-010.7.
 - [x] **T-010.5** — Troca logado: `PUT /owners/me/password`, com limite de erros, fim das outras
   sessões e do link pendente, e aviso. Critérios: CA-010.8, CA-010.9, CA-010.10 (troca).
-- [ ] **T-010.6** — Limites por IP nas quatro ações, cabeçalho de IP configurável (`Fly-Client-IP`
+- [x] **T-010.6** — Limites por IP nas quatro ações, cabeçalho de IP configurável (`Fly-Client-IP`
   nos dois `fly*.toml` do sistema) e descarte dos registros vencidos. Critérios: CA-010.12, CA-010.13.
 - [ ] **T-010.7** — Telas `/esqueci-senha` e `/redefinir-senha`, link em "Entrar" e Mailpit no CI
   para os testes de tela. Critérios: CA-010.16, CA-010.17.

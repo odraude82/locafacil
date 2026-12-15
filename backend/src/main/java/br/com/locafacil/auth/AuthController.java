@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.locafacil.auth.IpLimits.Action;
 import br.com.locafacil.owner.NewPassword;
 import br.com.locafacil.owner.OwnerDtos.OwnerResponse;
 import br.com.locafacil.owner.OwnerDtos.SignupRequest;
@@ -56,22 +57,27 @@ class AuthController {
 
 	private final OwnerSessions sessions;
 
+	private final IpLimits ipLimits;
+
 	AuthController(OwnerService owners, AuthenticationManager authenticationManager,
 			SecurityContextRepository securityContextRepository, LoginAttemptLimiter limiter,
-			PasswordService passwords, OwnerSessions sessions) {
+			PasswordService passwords, OwnerSessions sessions, IpLimits ipLimits) {
 		this.owners = owners;
 		this.authenticationManager = authenticationManager;
 		this.securityContextRepository = securityContextRepository;
 		this.limiter = limiter;
 		this.passwords = passwords;
 		this.sessions = sessions;
+		this.ipLimits = ipLimits;
 	}
 
 	@PostMapping("/signup")
 	@ResponseStatus(HttpStatus.CREATED)
 	OwnerResponse signup(@Valid @RequestBody SignupRequest body, HttpServletRequest request,
 			HttpServletResponse response) {
+		ipLimits.check(Action.SIGNUP, request);
 		var owner = owners.signup(body);
+		ipLimits.record(Action.SIGNUP, request);
 		var principal = new OwnerPrincipal(owner.getId(), owner.getEmail(), null);
 		startSession(UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()),
 				request, response);
@@ -81,6 +87,7 @@ class AuthController {
 	@PostMapping("/login")
 	OwnerResponse login(@Valid @RequestBody LoginRequest body, HttpServletRequest request,
 			HttpServletResponse response) {
+		ipLimits.check(Action.LOGIN_FAILURE, request);
 		String email = OwnerService.normalizeEmail(body.email());
 		if (limiter.isBlocked(email)) {
 			throw LoginAttemptLimiter.tooManyAttempts();
@@ -92,6 +99,7 @@ class AuthController {
 		}
 		catch (AuthenticationException ex) {
 			limiter.recordFailure(email);
+			ipLimits.record(Action.LOGIN_FAILURE, request);
 			throw new BusinessException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "E-mail ou senha inválidos.");
 		}
 		limiter.reset(email);
@@ -102,15 +110,24 @@ class AuthController {
 	/** Mesma resposta com ou sem conta, para não revelar quem é cliente (R-010.1). */
 	@PostMapping("/forgot-password")
 	@ResponseStatus(HttpStatus.ACCEPTED)
-	void forgotPassword(@Valid @RequestBody ForgotPasswordRequest body) {
+	void forgotPassword(@Valid @RequestBody ForgotPasswordRequest body, HttpServletRequest request) {
+		ipLimits.check(Action.RESET_REQUEST, request);
+		ipLimits.record(Action.RESET_REQUEST, request);
 		passwords.requestLink(body.email());
 	}
 
 	/** Não faz login: o locador entra com a senha nova (R-010.5). */
 	@PostMapping("/reset-password")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	void resetPassword(@Valid @RequestBody ResetPasswordRequest body) {
-		passwords.reset(body.token(), body.newPassword());
+	void resetPassword(@Valid @RequestBody ResetPasswordRequest body, HttpServletRequest request) {
+		ipLimits.check(Action.INVALID_RESET_TOKEN, request);
+		try {
+			passwords.reset(body.token(), body.newPassword());
+		}
+		catch (BusinessException e) {
+			ipLimits.record(Action.INVALID_RESET_TOKEN, request);
+			throw e;
+		}
 	}
 
 	@GetMapping("/me")

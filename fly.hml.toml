@@ -14,6 +14,8 @@ primary_region = "iad"
 
 [env]
   SERVER_FORWARD_HEADERS_STRATEGY = "native"
+  # IP do cliente para os limites por IP (o proxy do Fly sempre sobrescreve este cabeçalho).
+  CLIENT_IP_HEADER = "Fly-Client-IP"
   SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE = "5"
   SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE = "0"
   SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT = "60000"

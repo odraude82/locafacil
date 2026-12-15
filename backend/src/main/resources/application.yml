@@ -42,6 +42,8 @@ server:
         same-site: lax
         secure: ${SESSION_COOKIE_SECURE:false}
 app:
+  # Cabeçalho em que o proxy informa o IP do cliente (no Fly.io, Fly-Client-IP). Vazio = IP da conexão.
+  client-ip-header: ${CLIENT_IP_HEADER:}
   crypto:
     cpf-key: ${CPF_ENCRYPTION_KEY:}
   mail:
