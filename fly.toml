@@ -1,6 +1,6 @@
 # Deploy no Fly.io. Uma única máquina, sempre ligada: o job diário (@Scheduled, 06:00) não roda com a
 # máquina parada e rodaria duas vezes com duas máquinas. Deploy: fly deploy --ha=false
-# Segredos (fly secrets set): DB_URL, DB_USERNAME, DB_PASSWORD, CPF_ENCRYPTION_KEY.
+# Segredos (fly secrets set): DB_URL, DB_USERNAME, DB_PASSWORD, CPF_ENCRYPTION_KEY, SMTP_PASSWORD.
 app = "zealuguel"
 # Mesma região do banco (Neon aws-us-east-1).
 primary_region = "iad"
@@ -13,6 +13,11 @@ primary_region = "iad"
   SERVER_FORWARD_HEADERS_STRATEGY = "native"
   # IP do cliente para os limites por IP (o proxy do Fly sempre sobrescreve este cabeçalho).
   CLIENT_IP_HEADER = "Fly-Client-IP"
+  # E-mail pelo Resend (spec 010). A chave de API é o segredo SMTP_PASSWORD.
+  APP_BASE_URL = "https://zealuguel.com.br"
+  SMTP_HOST = "smtp.resend.com"
+  SMTP_PORT = "587"
+  SMTP_USERNAME = "resend"
   # Pool pequeno e sem conexões ociosas presas, para o Neon poder pausar quando não há uso.
   SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE = "5"
   SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE = "0"
