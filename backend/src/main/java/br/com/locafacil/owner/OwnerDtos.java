@@ -15,8 +15,7 @@ public final class OwnerDtos {
 			@NotBlank(message = "Informe seu nome.") @Size(max = 120, message = "Use até 120 caracteres.") String name,
 			@NotBlank(message = "Informe seu e-mail.") @Email(message = "E-mail inválido.") @Size(max = 254,
 					message = "E-mail muito longo.") String email,
-			@NotBlank(message = "Informe uma senha.") @Size(min = 8, max = 64,
-					message = "A senha deve ter entre 8 e 64 caracteres.") String password) {
+			@NewPassword String password) {
 	}
 
 	public record UpdateOwnerRequest(

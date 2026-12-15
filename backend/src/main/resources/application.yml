@@ -14,6 +14,20 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+  # E-mail por SMTP (spec 010). O padrão é o Mailpit do docker-compose.yml.
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.starttls.enable: true
+      # Em produção, recusa enviar (e mandar a senha) sem criptografia.
+      mail.smtp.starttls.required: ${SMTP_STARTTLS_REQUIRED:false}
+      # Sem isto, o JavaMail espera para sempre por um servidor que não responde.
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   # PDF do contrato: até 10 MB (spec 004b, R-004b.3); o padrão do Spring é 1 MB.
   servlet:
     multipart:
@@ -28,5 +42,11 @@ server:
         same-site: lax
         secure: ${SESSION_COOKIE_SECURE:false}
 app:
+  # Cabeçalho em que o proxy informa o IP do cliente (no Fly.io, Fly-Client-IP). Vazio = IP da conexão.
+  client-ip-header: ${CLIENT_IP_HEADER:}
   crypto:
     cpf-key: ${CPF_ENCRYPTION_KEY:}
+  mail:
+    from: ${MAIL_FROM:zéAluguel <nao-responda@zealuguel.com.br>}
+    # Endereço dos links nos e-mails. Nunca usar o cabeçalho Host da requisição (R-010.4).
+    base-url: ${APP_BASE_URL:http://localhost:4200}

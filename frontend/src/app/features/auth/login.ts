@@ -25,12 +25,17 @@ export class Login {
     email(s.email, { message: 'E-mail inválido.' });
     required(s.password, { message: 'Informe sua senha.' });
   });
+  /** Chegou aqui depois de redefinir a senha. */
+  protected readonly passwordChanged = signal(
+    this.router.currentNavigation()?.extras.state?.['passwordChanged'] === true,
+  );
   protected readonly error = signal('');
   protected readonly sending = signal(false);
 
   protected onSubmit(): void {
     void submit(this.loginForm, async () => {
       this.error.set('');
+      this.passwordChanged.set(false);
       this.sending.set(true);
       try {
         await this.auth.login(this.model());

@@ -1,20 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
-import {
-  FormField,
-  email,
-  form,
-  maxLength,
-  minLength,
-  required,
-  submit,
-} from '@angular/forms/signals';
+import { FormField, email, form, maxLength, required, submit } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 
-import { toApiError } from '../../core/api-error';
 import { AuthStore } from '../../core/auth/auth-store';
+import { newPasswordError, newPasswordRules } from '../../core/auth/new-password';
 import { Logo } from '../../layout/logo';
 
 @Component({
@@ -33,9 +25,7 @@ export class Signup {
     maxLength(s.name, 120, { message: 'Use até 120 caracteres.' });
     required(s.email, { message: 'Informe seu e-mail.' });
     email(s.email, { message: 'E-mail inválido.' });
-    required(s.password, { message: 'Crie uma senha.' });
-    minLength(s.password, 8, { message: 'Use pelo menos 8 caracteres.' });
-    maxLength(s.password, 64, { message: 'Use até 64 caracteres.' });
+    newPasswordRules(s.password);
   });
   protected readonly error = signal('');
   protected readonly sending = signal(false);
@@ -48,7 +38,7 @@ export class Signup {
         await this.auth.signup(this.model());
         await this.router.navigate(['/']);
       } catch (e) {
-        this.error.set(toApiError(e).message);
+        this.error.set(newPasswordError(e, 'password'));
       } finally {
         this.sending.set(false);
       }

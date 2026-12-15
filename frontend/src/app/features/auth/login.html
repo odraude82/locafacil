@@ -2,6 +2,9 @@
   <p class="brand"><app-logo /></p>
   <h1>Entre na sua conta</h1>
 
+  @if (passwordChanged()) {
+    <p class="form-success" role="status">Senha alterada. Entre com a nova senha.</p>
+  }
   @if (error()) {
     <p class="form-error" role="alert">{{ error() }}</p>
   }
@@ -23,6 +26,8 @@
       />
       <mat-error>{{ loginForm.password().errors()[0]?.message }}</mat-error>
     </mat-form-field>
+
+    <a class="forgot" routerLink="/esqueci-senha">Esqueci minha senha</a>
 
     <button matButton="filled" type="submit" [disabled]="sending()">
       {{ sending() ? 'Entrando…' : 'Entrar' }}

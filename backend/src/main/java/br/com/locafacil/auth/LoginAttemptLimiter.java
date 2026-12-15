@@ -2,16 +2,14 @@ package br.com.locafacil.auth;
 
 import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
+import br.com.locafacil.shared.BusinessException;
+
 /**
- * Limita tentativas de login com senha errada por e-mail, em memória (uma instância só).
+ * Limita tentativas de login com senha errada por e-mail.
  */
 @Component
 class LoginAttemptLimiter {
@@ -20,42 +18,27 @@ class LoginAttemptLimiter {
 
 	static final Duration WINDOW = Duration.ofMinutes(15);
 
-	private final Map<String, Deque<Instant>> failures = new ConcurrentHashMap<>();
-
-	private final Clock clock;
+	private final SlidingWindowLimiter failures;
 
 	LoginAttemptLimiter(Clock clock) {
-		this.clock = clock;
+		this.failures = new SlidingWindowLimiter(MAX_FAILURES, WINDOW, clock);
 	}
 
 	boolean isBlocked(String email) {
-		Deque<Instant> attempts = failures.get(email);
-		if (attempts == null) {
-			return false;
-		}
-		synchronized (attempts) {
-			prune(attempts);
-			return attempts.size() >= MAX_FAILURES;
-		}
+		return failures.isBlocked(email);
 	}
 
 	void recordFailure(String email) {
-		Deque<Instant> attempts = failures.computeIfAbsent(email, k -> new ArrayDeque<>());
-		synchronized (attempts) {
-			prune(attempts);
-			attempts.addLast(clock.instant());
-		}
+		failures.record(email);
 	}
 
 	void reset(String email) {
-		failures.remove(email);
+		failures.reset(email);
 	}
 
-	private void prune(Deque<Instant> attempts) {
-		Instant limit = clock.instant().minus(WINDOW);
-		while (!attempts.isEmpty() && !attempts.peekFirst().isAfter(limit)) {
-			attempts.removeFirst();
-		}
+	static BusinessException tooManyAttempts() {
+		return new BusinessException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_LOGIN_ATTEMPTS",
+				"Muitas tentativas. Aguarde alguns minutos e tente de novo.");
 	}
 
 }

@@ -29,6 +29,7 @@ COPY --from=backend /app/app.jar app.jar
 USER app
 ENV TZ=America/Sao_Paulo \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError" \
-    SESSION_COOKIE_SECURE=true
+    SESSION_COOKIE_SECURE=true \
+    SMTP_STARTTLS_REQUIRED=true
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
