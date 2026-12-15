@@ -213,7 +213,7 @@ Respondidas em 2026-12-15 (todas as recomendações aprovadas):
   com o link e limite por e-mail. Critérios: CA-010.1, CA-010.2, CA-010.6, CA-010.11.
 - [x] **T-010.3** — Redefinição: `reset-password` com uso único, fim do bloqueio de login e aviso de
   senha alterada. Critérios: CA-010.3, CA-010.4, CA-010.5, CA-010.14, CA-010.10 (redefinição).
-- [ ] **T-010.4** — Encerrar as sessões da conta, com opção de manter a atual, e usar na
+- [x] **T-010.4** — Encerrar as sessões da conta, com opção de manter a atual, e usar na
   redefinição. Critérios: CA-010.7.
 - [ ] **T-010.5** — Troca logado: `PUT /owners/me/password`, com limite de erros, fim das outras
   sessões e do link pendente, e aviso. Critérios: CA-010.8, CA-010.9, CA-010.10 (troca).

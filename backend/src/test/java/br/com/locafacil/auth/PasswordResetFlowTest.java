@@ -22,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.MailSendException;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -30,6 +31,7 @@ import br.com.locafacil.FakeMailSender;
 import br.com.locafacil.MutableClock;
 import br.com.locafacil.MutableClockConfiguration;
 import br.com.locafacil.RealCsrf;
+import br.com.locafacil.TestOwners;
 import br.com.locafacil.TestcontainersConfiguration;
 import jakarta.mail.BodyPart;
 import jakarta.mail.Multipart;
@@ -218,6 +220,23 @@ class PasswordResetFlowTest {
 	}
 
 	@Test
+	@DisplayName("CA-010.7: redefinir encerra todas as sessões da conta, e só as dela")
+	void resetEndsAllSessions() throws Exception {
+		String email = signup("Ana");
+		MockHttpSession first = sessionOf(login(email, PASSWORD));
+		MockHttpSession second = sessionOf(login(email, PASSWORD));
+		MockHttpSession other = TestOwners.signup(mvc, "Bia");
+		String token = requestToken(email);
+		assertThat(me(first)).hasStatusOk();
+
+		reset(token, NEW_PASSWORD);
+
+		assertThat(me(first)).hasStatus(HttpStatus.UNAUTHORIZED);
+		assertThat(me(second)).hasStatus(HttpStatus.UNAUTHORIZED);
+		assertThat(me(other)).hasStatusOk();
+	}
+
+	@Test
 	@DisplayName("CA-010.10: depois de redefinir, sai o aviso de senha alterada")
 	void notifiesPasswordChange() throws Exception {
 		clock.setToday(LocalDate.of(2026, 12, 15));
@@ -310,6 +329,14 @@ class PasswordResetFlowTest {
 		return post("/api/v1/auth/login", """
 				{"email": "%s", "password": "%s"}
 				""".formatted(email, password));
+	}
+
+	private MvcTestResult me(MockHttpSession session) {
+		return mvc.get().uri("/api/v1/auth/me").session(session).exchange();
+	}
+
+	private static MockHttpSession sessionOf(MvcTestResult result) {
+		return (MockHttpSession) result.getMvcResult().getRequest().getSession(false);
 	}
 
 	private static void assertInvalidToken(MvcTestResult result) {

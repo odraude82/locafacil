@@ -54,14 +54,17 @@ class AuthController {
 
 	private final PasswordResetService passwordReset;
 
+	private final OwnerSessions sessions;
+
 	AuthController(OwnerService owners, AuthenticationManager authenticationManager,
 			SecurityContextRepository securityContextRepository, LoginAttemptLimiter limiter,
-			PasswordResetService passwordReset) {
+			PasswordResetService passwordReset, OwnerSessions sessions) {
 		this.owners = owners;
 		this.authenticationManager = authenticationManager;
 		this.securityContextRepository = securityContextRepository;
 		this.limiter = limiter;
 		this.passwordReset = passwordReset;
+		this.sessions = sessions;
 	}
 
 	@PostMapping("/signup")
@@ -126,6 +129,7 @@ class AuthController {
 		context.setAuthentication(authentication);
 		SecurityContextHolder.setContext(context);
 		securityContextRepository.saveContext(context, request, response);
+		sessions.register(((OwnerPrincipal) authentication.getPrincipal()).id(), request.getSession());
 	}
 
 }

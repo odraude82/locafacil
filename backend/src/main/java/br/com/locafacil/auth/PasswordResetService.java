@@ -12,6 +12,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.locafacil.auth.OwnerSessions.EndSessions;
 import br.com.locafacil.owner.OwnerRepository;
 import br.com.locafacil.owner.OwnerService;
 import br.com.locafacil.shared.BusinessException;
@@ -79,6 +80,7 @@ class PasswordResetService {
 					"Este link não é válido ou já venceu. Peça um novo."));
 		var owner = owners.changePassword(ownerId, newPassword);
 		loginAttempts.reset(owner.getEmail());
+		events.publishEvent(new EndSessions(ownerId, null));
 		events.publishEvent(emails.passwordChanged(owner, ZonedDateTime.now(clock)));
 	}
 
