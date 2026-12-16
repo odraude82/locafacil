@@ -1,6 +1,6 @@
 # Spec 011 — Limite de 1 imóvel e preço do lançamento
 
-- **Status:** Aprovada
+- **Status:** Implementada
 - **Item do escopo:** fora da lista numerada do `AGENTS.md`; aplica a decisão de preço de 2026-12-15,
   necessária para o lançamento
 - **Depende de:** imóveis (já implementado), 004 (contratos), 009 (página inicial)
@@ -149,10 +149,13 @@ Respondidas em 2026-12-16 (todas as recomendações aprovadas):
 - [x] **T-011.4** — Página inicial: textos de preço, frase acima do título, prévia com um só imóvel e
   descrição no `index.html`; ajuste da R-009.4 e do CA-009.5 na spec 009 e no teste dele, e do item
   "Preço" no `AGENTS.md`. Critérios: CA-011.12.
-- [ ] **T-011.5** — Fechamento: conferir as telas em 360 px de largura e rodar o validador. Pronta
+- [x] **T-011.5** — Fechamento: conferir as telas em 360 px de largura e rodar o validador. Pronta
   quando `scripts/validate-spec.sh 011` e `scripts/validate-spec.sh 009` passam, com as telas.
 
 ## Histórico
 
 - 2026-12-16 — rascunho.
 - 2026-12-16 — decisões respondidas; spec aprovada e dividida em 5 tarefas.
+- 2026-12-16 — implementada; `scripts/validate-spec.sh 011` (12 critérios) e `009` (6) passam. O limite
+  fica em `owner/OwnerLimits`, e a conferência, em `PropertyService`. Os testes de tela da 011 precisam
+  do backend com `PROPERTY_LIMIT` no padrão.
