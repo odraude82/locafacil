@@ -146,7 +146,7 @@ Respondidas em 2026-12-16 (todas as recomendações aprovadas):
   `GET /auth/me` e `PUT /owners/me`) e no modelo do frontend. Critérios: CA-011.7.
 - [x] **T-011.3** — Telas do locador: aviso em "Imóveis" e em `/imoveis/novo`, erro ao reativar e
   textos do "Início" no singular. Critérios: CA-011.9, CA-011.10, CA-011.11.
-- [ ] **T-011.4** — Página inicial: textos de preço, frase acima do título, prévia com um só imóvel e
+- [x] **T-011.4** — Página inicial: textos de preço, frase acima do título, prévia com um só imóvel e
   descrição no `index.html`; ajuste da R-009.4 e do CA-009.5 na spec 009 e no teste dele, e do item
   "Preço" no `AGENTS.md`. Critérios: CA-011.12.
 - [ ] **T-011.5** — Fechamento: conferir as telas em 360 px de largura e rodar o validador. Pronta

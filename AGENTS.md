@@ -13,8 +13,7 @@ textos, identidade visual e modelos de contrato devem ser próprios.
 
 Diferenciais iniciais:
 - Preço: no lançamento, grátis e limitado a 1 imóvel por locador; mais imóveis só quando houver cobrança
-  (decidido em 2026-12-15). Substitui o preço da spec 009 (grátis até 2 imóveis; R$ 29,90 por adicional),
-  que a página inicial ainda mostra: limite e página mudam em spec própria, antes do lançamento.
+  (decidido em 2026-12-15, spec 011). O limite vem de `PROPERTY_LIMIT`.
 - Simplicidade radical: poucas telas, poucos campos obrigatórios.
 - Ferramentas gratuitas para atrair tráfego (calculadora de reajuste etc.) — pós-MVP.
 
