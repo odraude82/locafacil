@@ -92,7 +92,7 @@ Levantado no código em 2026-12-16; é a base da política.
 - **R-012.9 — Pedidos dos titulares.** Canal por e-mail (decisão 2), com resposta em até 15 dias.
   Antes de atender, confirmar que quem pede é o dono da conta: o pedido deve vir do e-mail cadastrado.
 - **R-012.10 — Exclusão.** Excluir uma conta apaga o locador e tudo o que é dele: imóveis,
-  inquilinos, contratos, parcelas, PDFs e links de senha. As sessões são encerradas. Cópias de segurança
+  inquilinos, contratos, parcelas, PDFs e links de senha. As sessões, que ficam na memória, são encerradas reiniciando o sistema. Cópias de segurança
   do provedor somem no prazo dele, informado na política.
 
 ## Dados
@@ -178,11 +178,11 @@ Respondidas em 2026-12-16 (todas as recomendações aprovadas):
 
 ## Tarefas
 
-- [ ] **T-012.1** — Fonte servida pelo próprio sistema e remoção dos links do Google no `index.html`.
+- [x] **T-012.1** — Fonte servida pelo próprio sistema e remoção dos links do Google no `index.html`.
   Critérios: CA-012.8.
-- [ ] **T-012.2** — Aceite no backend: migração V9, versão vigente e gravação no cadastro. Critérios:
+- [x] **T-012.2** — Aceite no backend: migração V9, versão vigente e gravação no cadastro. Critérios:
   CA-012.1, CA-012.2.
-- [ ] **T-012.3** — Exclusão de conta: `scripts/delete-owner.sql`, com teste no Postgres, e
+- [x] **T-012.3** — Exclusão de conta: `scripts/delete-owner.sql`, com teste no Postgres, e
   `docs/operacao/pedidos-de-titulares.md` (confirmar quem pede, copiar, corrigir e excluir os dados).
   Critérios: CA-012.3.
 - [ ] **T-012.4** — Página `/termos`: estrutura comum das duas páginas (versão, índice, celular), dados
