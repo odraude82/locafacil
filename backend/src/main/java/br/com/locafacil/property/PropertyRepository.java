@@ -16,6 +16,8 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
 
 	List<Property> findAllByOwnerIdAndActiveOrderByIdAsc(Long ownerId, boolean active);
 
+	long countByOwnerIdAndActiveTrue(Long ownerId);
+
 	/** Contrato ativo impede arquivar (spec 004, R-004.12). SQL nativo para não depender do pacote lease. */
 	@Query(value = "select exists (select 1 from leases where property_id = :id and status = 'ACTIVE')",
 			nativeQuery = true)

@@ -64,6 +64,8 @@ Nenhuma rota nova.
 |---|---|---|
 | `PROPERTY_LIMIT_REACHED` | 409 | Por enquanto, cada conta pode ter 1 imóvel ativo. Para usar outro, arquive o atual. |
 
+Com `PROPERTY_LIMIT` maior que 1, a mensagem e os avisos das telas trazem o número configurado, no plural.
+
 Imóvel de outro locador continua respondendo 404 ao reativar, mesmo com o limite atingido.
 
 ## Telas
@@ -135,7 +137,7 @@ Respondidas em 2026-12-16 (todas as recomendações aprovadas):
 
 ## Tarefas
 
-- [ ] **T-011.1** — Limite no backend: `PROPERTY_LIMIT` validada ao iniciar (`application.yml`,
+- [x] **T-011.1** — Limite no backend: `PROPERTY_LIMIT` validada ao iniciar (`application.yml`,
   `.env.sample`, `AGENTS.md`), contagem com a linha do locador bloqueada e 409 ao cadastrar e ao
   reativar. Na mesma tarefa, limite maior em `src/test/resources/application.properties`, para os
   testes das outras specs continuarem verdes. Critérios: CA-011.1, CA-011.2, CA-011.3, CA-011.4,
