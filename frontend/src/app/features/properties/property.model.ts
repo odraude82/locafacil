@@ -59,3 +59,10 @@ export const UFS = [
 export function propertyTitle(p: Pick<Property, 'nickname' | 'street' | 'number'>): string {
   return p.nickname ?? `${p.street}, ${p.number}`;
 }
+
+/** Aviso de limite de imóveis ativos (spec 011). */
+export function propertyLimitNotice(limit: number): string {
+  return limit === 1
+    ? 'Por enquanto, cada conta pode ter 1 imóvel ativo. Para cadastrar outro, arquive o atual.'
+    : `Por enquanto, cada conta pode ter ${limit} imóveis ativos. Para cadastrar outro, arquive um deles.`;
+}

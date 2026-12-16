@@ -1,7 +1,13 @@
 <header class="page-header">
   <h1>Imóveis</h1>
-  <a matButton="filled" routerLink="/imoveis/novo">Cadastrar imóvel</a>
+  @if (!atLimit() && (active.hasValue() || active.error())) {
+    <a matButton="filled" routerLink="/imoveis/novo">Cadastrar imóvel</a>
+  }
 </header>
+
+@if (atLimit()) {
+  <p class="message notice">{{ limitNotice }}</p>
+}
 
 <mat-button-toggle-group
   aria-label="Filtrar imóveis"
@@ -16,13 +22,13 @@
   <p class="message error" role="alert">{{ actionError() }}</p>
 }
 
-@if (properties.error()) {
+@if (properties().error()) {
   <p class="message error" role="alert">
     Não foi possível carregar seus imóveis.
-    <button matButton type="button" (click)="properties.reload()">Tentar de novo</button>
+    <button matButton type="button" (click)="properties().reload()">Tentar de novo</button>
   </p>
-} @else if (properties.hasValue()) {
-  @let list = properties.value();
+} @else if (properties().hasValue()) {
+  @let list = properties().value()!;
   @if (list.length === 0) {
     <section class="empty">
       @if (showArchived()) {

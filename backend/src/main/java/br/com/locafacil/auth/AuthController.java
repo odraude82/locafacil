@@ -81,7 +81,7 @@ class AuthController {
 		var principal = new OwnerPrincipal(owner.getId(), owner.getEmail(), null);
 		startSession(UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities()),
 				request, response);
-		return OwnerResponse.from(owner);
+		return owners.profile(owner.getId());
 	}
 
 	@PostMapping("/login")

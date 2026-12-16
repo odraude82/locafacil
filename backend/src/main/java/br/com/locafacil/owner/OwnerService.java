@@ -3,6 +3,7 @@ package br.com.locafacil.owner;
 import java.time.Clock;
 import java.util.Locale;
 
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,7 @@ import br.com.locafacil.owner.OwnerDtos.UpdateOwnerRequest;
 import br.com.locafacil.shared.BusinessException;
 
 @Service
+@EnableConfigurationProperties(OwnerLimits.class)
 public class OwnerService {
 
 	private final OwnerRepository owners;
@@ -22,10 +24,13 @@ public class OwnerService {
 
 	private final Clock clock;
 
-	OwnerService(OwnerRepository owners, PasswordEncoder passwordEncoder, Clock clock) {
+	private final OwnerLimits limits;
+
+	OwnerService(OwnerRepository owners, PasswordEncoder passwordEncoder, Clock clock, OwnerLimits limits) {
 		this.owners = owners;
 		this.passwordEncoder = passwordEncoder;
 		this.clock = clock;
+		this.limits = limits;
 	}
 
 	public static String normalizeEmail(String email) {
@@ -46,7 +51,7 @@ public class OwnerService {
 
 	@Transactional(readOnly = true)
 	public OwnerResponse profile(long ownerId) {
-		return OwnerResponse.from(load(ownerId));
+		return OwnerResponse.from(load(ownerId), limits);
 	}
 
 	@Transactional
@@ -66,7 +71,7 @@ public class OwnerService {
 		else {
 			owner.changePixKey(null, null);
 		}
-		return OwnerResponse.from(owner);
+		return OwnerResponse.from(owner, limits);
 	}
 
 	@Transactional(readOnly = true)

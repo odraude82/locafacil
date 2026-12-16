@@ -23,10 +23,13 @@ public final class OwnerDtos {
 			@Nullable PixKeyType pixKeyType, @Nullable @Size(max = 100, message = "Chave Pix muito longa.") String pixKey) {
 	}
 
-	public record OwnerResponse(String name, String email, @Nullable PixKeyType pixKeyType, @Nullable String pixKey) {
+	/** propertyLimit: imóveis ativos que a conta pode ter (spec 011), para a tela não repetir o número. */
+	public record OwnerResponse(String name, String email, @Nullable PixKeyType pixKeyType, @Nullable String pixKey,
+			int propertyLimit) {
 
-		public static OwnerResponse from(Owner owner) {
-			return new OwnerResponse(owner.getName(), owner.getEmail(), owner.getPixKeyType(), owner.getPixKey());
+		public static OwnerResponse from(Owner owner, OwnerLimits limits) {
+			return new OwnerResponse(owner.getName(), owner.getEmail(), owner.getPixKeyType(), owner.getPixKey(),
+					limits.activeProperties());
 		}
 
 	}

@@ -5,6 +5,8 @@ export interface Owner {
   email: string;
   pixKeyType: PixKeyType | null;
   pixKey: string | null;
+  /** Imóveis ativos que a conta pode ter (spec 011). */
+  propertyLimit: number;
 }
 
 export interface SignupRequest {

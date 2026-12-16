@@ -3,7 +3,6 @@ package br.com.locafacil.property;
 import java.time.Clock;
 import java.util.List;
 
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,7 +15,6 @@ import br.com.locafacil.property.PropertyDtos.PropertyResponse;
 import br.com.locafacil.shared.BusinessException;
 
 @Service
-@EnableConfigurationProperties(OwnerLimits.class)
 public class PropertyService {
 
 	private final PropertyRepository properties;

@@ -1,13 +1,19 @@
 import { CurrencyPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { RouterLink } from '@angular/router';
 
 import { toApiError } from '../../core/api-error';
+import { AuthStore } from '../../core/auth/auth-store';
 import { PropertiesData } from './properties-data';
-import { PROPERTY_TYPE_LABELS, Property, propertyTitle } from './property.model';
+import {
+  PROPERTY_TYPE_LABELS,
+  Property,
+  propertyLimitNotice,
+  propertyTitle,
+} from './property.model';
 
 @Component({
   selector: 'app-property-list',
@@ -18,10 +24,21 @@ import { PROPERTY_TYPE_LABELS, Property, propertyTitle } from './property.model'
 export class PropertyList {
   private readonly data = inject(PropertiesData);
 
+  private readonly limit = inject(AuthStore).owner()?.propertyLimit ?? 1;
+
   protected readonly showArchived = signal(false);
-  protected readonly properties = httpResource<Property[]>(
-    () => `/api/v1/properties?archived=${this.showArchived()}`,
+  /** Sempre carregados: o limite conta só os ativos, mesmo com a lista em "Arquivados". */
+  protected readonly active = httpResource<Property[]>(() => '/api/v1/properties');
+  private readonly archived = httpResource<Property[]>(() =>
+    this.showArchived() ? '/api/v1/properties?archived=true' : undefined,
   );
+  protected readonly properties = computed(() =>
+    this.showArchived() ? this.archived : this.active,
+  );
+  protected readonly atLimit = computed(
+    () => this.active.hasValue() && this.active.value().length >= this.limit,
+  );
+  protected readonly limitNotice = propertyLimitNotice(this.limit);
   protected readonly actionError = signal('');
   protected readonly typeLabels = PROPERTY_TYPE_LABELS;
   protected readonly title = propertyTitle;
@@ -35,7 +52,8 @@ export class PropertyList {
     this.actionError.set('');
     try {
       await this.data.setArchived(p.id, archived);
-      this.properties.reload();
+      this.active.reload();
+      this.archived.reload();
     } catch (e) {
       this.actionError.set(toApiError(e).message);
     }

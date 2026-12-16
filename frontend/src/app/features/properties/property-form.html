@@ -4,7 +4,10 @@
   <p class="message error" role="alert">{{ error() }}</p>
 }
 
-@if (loading()) {
+@if (atLimit()) {
+  <p class="message notice">{{ limitNotice }}</p>
+  <a matButton routerLink="/imoveis">Voltar para imóveis</a>
+} @else if (loading() || active.isLoading()) {
   <p class="loading">Carregando…</p>
 } @else {
   <form (submit)="onSubmit(); $event.preventDefault()" novalidate>
