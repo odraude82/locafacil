@@ -117,8 +117,7 @@ ato de criar a conta, e o servidor grava a versão vigente.
 ## Telas
 
 - **`/termos` e `/privacidade`:** logo com link para `/`, título, "Versão de 15 de janeiro de 2027",
-  índice com links para as seções e o texto. No celular (360 px), sem rolagem lateral; a tabela de
-  dados vira lista.
+  índice com links para as seções e o texto. No celular (360 px), sem rolagem lateral.
 - **Criar conta:** a frase da R-012.6.
 - **Página inicial:** o rodapé ganha "Termos de uso", "Política de privacidade" e o e-mail de contato.
 - **Área do locador:** rodapé com os mesmos links.
@@ -185,12 +184,12 @@ Respondidas em 2026-12-16 (todas as recomendações aprovadas):
 - [x] **T-012.3** — Exclusão de conta: `scripts/delete-owner.sql`, com teste no Postgres, e
   `docs/operacao/pedidos-de-titulares.md` (confirmar quem pede, copiar, corrigir e excluir os dados).
   Critérios: CA-012.3.
-- [ ] **T-012.4** — Página `/termos`: estrutura comum das duas páginas (versão, índice, celular), dados
+- [x] **T-012.4** — Página `/termos`: estrutura comum das duas páginas (versão, índice, celular), dados
   do responsável em um só lugar e a redação dos termos (R-012.2). Pronta quando o texto cobre todos os
   itens da regra e você o leu.
-- [ ] **T-012.5** — Página `/privacidade`: redação da política (R-012.3 a R-012.5), com a seção da
+- [x] **T-012.5** — Página `/privacidade`: redação da política (R-012.3 a R-012.5), com a seção da
   transferência para os EUA. Critérios: CA-012.4, CA-012.7, CA-012.9.
-- [ ] **T-012.6** — Links: frase do aceite em "Criar conta", rodapés da página inicial e da área do
+- [x] **T-012.6** — Links: frase do aceite em "Criar conta", rodapés da página inicial e da área do
   locador, e ajuste do rodapé na spec 009. Critérios: CA-012.5, CA-012.6.
 - [ ] **T-012.7** — Fechamento: `scripts/validate-spec.sh 012` e `009` passam, com as telas. Os passos
   de "Para publicar" continuam pendentes no `AGENTS.md`, porque dependem do CNPJ e do advogado.

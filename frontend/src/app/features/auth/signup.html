@@ -31,6 +31,12 @@
       <mat-error>{{ signupForm.password().errors()[0]?.message }}</mat-error>
     </mat-form-field>
 
+    <p class="terms">
+      Ao criar a conta, você concorda com os
+      <a routerLink="/termos" target="_blank">Termos de uso</a> e declara que leu a
+      <a routerLink="/privacidade" target="_blank">Política de privacidade</a>.
+    </p>
+
     <button matButton="filled" type="submit" [disabled]="sending()">
       {{ sending() ? 'Criando conta…' : 'Criar conta' }}
     </button>
