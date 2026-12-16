@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import {
   FormField,
   form,
@@ -15,9 +16,16 @@ import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 
 import { toApiError } from '../../core/api-error';
+import { AuthStore } from '../../core/auth/auth-store';
 import { formatMoneyInput, isValidMoney, parseMoney } from '../../core/money';
 import { PropertiesData } from './properties-data';
-import { PROPERTY_TYPE_LABELS, Property, PropertyType, UFS } from './property.model';
+import {
+  PROPERTY_TYPE_LABELS,
+  Property,
+  PropertyType,
+  UFS,
+  propertyLimitNotice,
+} from './property.model';
 
 const EMPTY = {
   nickname: '',
@@ -52,6 +60,16 @@ export class PropertyForm implements OnInit {
 
   /** Vem da rota /imoveis/:id; ausente em /imoveis/novo. */
   readonly id = input<string>();
+
+  private readonly limit = inject(AuthStore).owner()?.propertyLimit ?? 1;
+  /** Só no cadastro: editar nunca é bloqueado pelo limite (spec 011). */
+  protected readonly active = httpResource<Property[]>(() =>
+    this.id() ? undefined : '/api/v1/properties',
+  );
+  protected readonly atLimit = computed(
+    () => this.active.hasValue() && this.active.value().length >= this.limit,
+  );
+  protected readonly limitNotice = propertyLimitNotice(this.limit);
 
   protected readonly types = Object.entries(PROPERTY_TYPE_LABELS) as [PropertyType, string][];
   protected readonly ufs = UFS;

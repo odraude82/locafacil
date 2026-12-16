@@ -5,7 +5,13 @@ import { TestBed } from '@angular/core/testing';
 import { AuthStore } from './auth-store';
 import { Owner } from './owner.model';
 
-const ANA: Owner = { name: 'Ana Souza', email: 'ana@ex.com', pixKeyType: null, pixKey: null };
+const ANA: Owner = {
+  name: 'Ana Souza',
+  email: 'ana@ex.com',
+  pixKeyType: null,
+  pixKey: null,
+  propertyLimit: 1,
+};
 
 describe('AuthStore', () => {
   let store: AuthStore;

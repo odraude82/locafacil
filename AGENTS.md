@@ -13,8 +13,7 @@ textos, identidade visual e modelos de contrato devem ser próprios.
 
 Diferenciais iniciais:
 - Preço: no lançamento, grátis e limitado a 1 imóvel por locador; mais imóveis só quando houver cobrança
-  (decidido em 2026-12-15). Substitui o preço da spec 009 (grátis até 2 imóveis; R$ 29,90 por adicional),
-  que a página inicial ainda mostra: limite e página mudam em spec própria, antes do lançamento.
+  (decidido em 2026-12-15, spec 011). O limite vem de `PROPERTY_LIMIT`.
 - Simplicidade radical: poucas telas, poucos campos obrigatórios.
 - Ferramentas gratuitas para atrair tráfego (calculadora de reajuste etc.) — pós-MVP.
 
@@ -164,7 +163,7 @@ Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `doc
 - Banco e e-mail locais: `docker compose up -d` (Postgres: db/usuário/senha `locafacil`, porta 5432;
   Mailpit: captura os e-mails, caixa de entrada em http://localhost:8025)
 - Backend: `cd backend && ./mvnw spring-boot:run` (porta 8080; variáveis `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
-  `CPF_ENCRYPTION_KEY`; e-mail: `APP_BASE_URL`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`,
+  `CPF_ENCRYPTION_KEY`; limite de imóveis ativos por locador: `PROPERTY_LIMIT`, padrão 1; e-mail: `APP_BASE_URL`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`,
   `SMTP_PASSWORD`, `SMTP_STARTTLS_REQUIRED`, com padrões para o Mailpit; atrás de proxy: `CLIENT_IP_HEADER`). Em desenvolvimento, as variáveis ficam em `backend/.env` (fora do git): copie
   `backend/.env.sample` e gere a chave com `openssl rand -base64 32`. Sem a chave, o backend não sobe.
 - Testes backend: `cd backend && ./mvnw test` (usa Testcontainers — precisa do Docker)

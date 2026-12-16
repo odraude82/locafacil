@@ -80,6 +80,11 @@ mat-button-toggle-group {
   color: var(--mat-sys-on-error-container);
 }
 
+.notice {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
 .loading {
   color: var(--mat-sys-on-surface-variant);
 }

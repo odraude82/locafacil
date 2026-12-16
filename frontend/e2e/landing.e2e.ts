@@ -34,14 +34,8 @@ test.describe('Spec 009 — página inicial', () => {
     await expect(page.getByRole('heading', { level: 1, name: HEADLINE })).toBeVisible();
   });
 
-  test('CA-009.5: mostra os preços e os recursos do v1 como "Em breve"', async ({ page }) => {
+  test('CA-009.5: mostra os recursos do v1 como "Em breve"', async ({ page }) => {
     await page.goto('/');
-    const prices = page.getByRole('region', { name: 'Preço simples' });
-    await expect(prices.getByText('Grátis', { exact: true })).toBeVisible();
-    await expect(prices.getByText('Até 2 imóveis')).toBeVisible();
-    await expect(prices.getByText('R$ 29,90')).toBeVisible();
-    await expect(prices.getByText('Por imóvel adicional, por mês.')).toBeVisible();
-
     for (const feature of [
       'Lembretes e WhatsApp',
       'Reajuste automático',
@@ -50,6 +44,22 @@ test.describe('Spec 009 — página inicial', () => {
       const card = page.getByRole('listitem').filter({ hasText: feature });
       await expect(card.getByText('Em breve')).toBeVisible();
     }
+  });
+
+  test('CA-011.12: grátis para 1 imóvel, "Em breve" para mais, sem o preço antigo', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const prices = page.getByRole('region', { name: 'Preço simples' });
+    await expect(prices.getByText('1 imóvel', { exact: true })).toBeVisible();
+    await expect(prices.getByText('Grátis', { exact: true })).toBeVisible();
+    await expect(prices.getByText('Mais imóveis', { exact: true })).toBeVisible();
+    await expect(prices.getByText('Em breve', { exact: true })).toBeVisible();
+
+    const html = await page.content(); // Inclui a descrição do index.html.
+    expect(html).toContain('Grátis para 1 imóvel.');
+    expect(html).not.toContain('2 imóveis');
+    expect(html).not.toContain('29,90');
   });
 
   test('CA-009.6: no celular, sem rolagem lateral e com o convite visível', async ({ page }) => {

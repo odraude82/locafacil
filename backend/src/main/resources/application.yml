@@ -44,6 +44,9 @@ server:
 app:
   # Cabeçalho em que o proxy informa o IP do cliente (no Fly.io, Fly-Client-IP). Vazio = IP da conexão.
   client-ip-header: ${CLIENT_IP_HEADER:}
+  limits:
+    # Imóveis ativos por locador (spec 011).
+    active-properties: ${PROPERTY_LIMIT:1}
   crypto:
     cpf-key: ${CPF_ENCRYPTION_KEY:}
   mail:
