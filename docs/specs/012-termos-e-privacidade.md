@@ -1,6 +1,6 @@
 # Spec 012 — Termos de uso e política de privacidade
 
-- **Status:** Aprovada
+- **Status:** Implementada
 - **Item do escopo:** fora da lista numerada; exigida pelo `AGENTS.md` ("Segurança e LGPD") antes do
   lançamento público
 - **Depende de:** conta e cadastro (já implementados), 009 (página inicial), 010 (e-mail)
@@ -191,7 +191,7 @@ Respondidas em 2026-12-16 (todas as recomendações aprovadas):
   transferência para os EUA. Critérios: CA-012.4, CA-012.7, CA-012.9.
 - [x] **T-012.6** — Links: frase do aceite em "Criar conta", rodapés da página inicial e da área do
   locador, e ajuste do rodapé na spec 009. Critérios: CA-012.5, CA-012.6.
-- [ ] **T-012.7** — Fechamento: `scripts/validate-spec.sh 012` e `009` passam, com as telas. Os passos
+- [x] **T-012.7** — Fechamento: `scripts/validate-spec.sh 012` e `009` passam, com as telas. Os passos
   de "Para publicar" continuam pendentes no `AGENTS.md`, porque dependem do CNPJ e do advogado.
 
 ## Referências
@@ -206,3 +206,6 @@ Respondidas em 2026-12-16 (todas as recomendações aprovadas):
 
 - 2026-12-16 — rascunho.
 - 2026-12-16 — decisões respondidas; spec aprovada e dividida em 7 tarefas.
+- 2026-12-16 — implementada; `scripts/validate-spec.sh 012` (9 critérios) e `009` (6) passam. Os
+  passos de "Para publicar" continuam pendentes. Os marcadores cobrem também o prazo das cópias do Neon
+  e a base contratual da transferência para os EUA.

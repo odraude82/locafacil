@@ -3,6 +3,7 @@ package br.com.locafacil.owner;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.sql.Timestamp;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -41,6 +42,7 @@ class TermsAcceptanceTest {
 	@Test
 	@DisplayName("CA-012.1: o cadastro grava a versão vigente dos termos e o momento do aceite")
 	void signupRecordsAcceptance() {
+		clock.setToday(LocalDate.of(2027, 1, 20));
 		assertThat(post("signup", "aceite@exemplo.com")).hasStatus(HttpStatus.CREATED);
 
 		var row = jdbc.queryForMap("select terms_version, terms_accepted_at from owners where email = ?",
