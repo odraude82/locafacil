@@ -27,6 +27,17 @@ export const routes: Routes = [
     title: 'Criar nova senha · zéAluguel',
     loadComponent: () => import('./features/auth/reset-password').then((m) => m.ResetPassword),
   },
+  // Textos legais: públicos, com ou sem sessão (spec 012).
+  {
+    path: 'termos',
+    title: 'Termos de uso · zéAluguel',
+    loadComponent: () => import('./features/legal/terms-page').then((m) => m.TermsPage),
+  },
+  {
+    path: 'privacidade',
+    title: 'Política de privacidade · zéAluguel',
+    loadComponent: () => import('./features/legal/privacy-page').then((m) => m.PrivacyPage),
+  },
   {
     path: 'criar-conta',
     title: 'Criar conta · zéAluguel',

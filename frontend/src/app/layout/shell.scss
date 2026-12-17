@@ -24,6 +24,13 @@ mat-toolbar {
   padding: 24px 16px;
 }
 
+.footer {
+  display: block;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
 // Telas estreitas: marca e "Sair" na primeira linha, menu na segunda.
 @media (max-width: 600px) {
   mat-toolbar {

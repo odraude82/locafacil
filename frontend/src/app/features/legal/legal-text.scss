@@ -1,0 +1,50 @@
+// Texto corrido das páginas de termos e privacidade.
+section {
+  scroll-margin-top: 16px;
+}
+
+h2 {
+  margin: 36px 0 8px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--brand-navy);
+}
+
+p,
+ul,
+dl {
+  margin: 0 0 12px;
+}
+
+ul {
+  padding-left: 24px;
+}
+
+li {
+  margin-bottom: 6px;
+}
+
+a {
+  overflow-wrap: anywhere;
+}
+
+dt {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+dd {
+  margin: 0;
+}
+
+.highlight {
+  padding: 4px 20px 8px;
+  margin-top: 32px;
+  border-radius: 12px;
+  background: var(--mat-sys-secondary-container);
+
+  h2 {
+    margin-top: 16px;
+  }
+}

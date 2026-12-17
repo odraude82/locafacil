@@ -1,0 +1,140 @@
+<app-legal-page title="Termos de uso" [sections]="sections">
+  <section id="quem-somos">
+    <h2>Quem somos</h2>
+    <p>
+      O zéAluguel é operado por {{ info.companyName }}, CNPJ {{ info.cnpj }}, com endereço em
+      {{ info.address }}. Contato: <a [href]="'mailto:' + info.email">{{ info.email }}</a>.
+    </p>
+    <p>
+      Ao criar uma conta, você concorda com estes termos. A
+      <a routerLink="/privacidade">Política de privacidade</a> explica como tratamos dados pessoais.
+    </p>
+  </section>
+
+  <section id="servico">
+    <h2>O que o zéAluguel faz e não faz</h2>
+    <p>O zéAluguel ajuda quem aluga os próprios imóveis a organizar a cobrança. Com ele, você:</p>
+    <ul>
+      <li>cadastra imóvel, inquilino e contrato, e guarda o PDF do contrato;</li>
+      <li>tem as parcelas geradas, com multa e juros calculados pelo que você informou;</li>
+      <li>gera o Pix de cada parcela com a sua própria chave;</li>
+      <li>registra os pagamentos e acompanha o que está em atraso.</li>
+    </ul>
+    <p>O zéAluguel <strong>não</strong>:</p>
+    <ul>
+      <li>é imobiliária nem participa do contrato entre você e o inquilino;</li>
+      <li>
+        recebe, guarda ou repassa o aluguel: o Pix vai direto para a sua conta, e é você quem
+        confere se o pagamento chegou;
+      </li>
+      <li>garante que o inquilino vai pagar;</li>
+      <li>presta consultoria jurídica, contábil ou tributária.</li>
+    </ul>
+  </section>
+
+  <section id="conta">
+    <h2>Sua conta</h2>
+    <ul>
+      <li>Você precisa ter 18 anos ou mais e informar dados verdadeiros.</li>
+      <li>
+        Use um e-mail seu: é por ele que você recupera a senha e que confirmamos seus pedidos.
+      </li>
+      <li>Não compartilhe a senha. Se desconfiar de uso indevido, troque-a e avise a gente.</li>
+    </ul>
+  </section>
+
+  <section id="preco">
+    <h2>Preço</h2>
+    <p>
+      O uso é gratuito, e cada conta administra 1 imóvel ativo. Podemos criar planos pagos no
+      futuro, mas nada será cobrado sem que você seja informado do preço e concorde com ele.
+    </p>
+  </section>
+
+  <section id="responsabilidades">
+    <h2>Suas responsabilidades</h2>
+    <p>Antes de cobrar, confira o que você cadastrou, principalmente:</p>
+    <ul>
+      <li>a chave Pix, porque o pagamento vai para a conta ligada a ela;</li>
+      <li>o valor, o vencimento, a multa e os juros, que devem ser os do seu contrato e da lei.</li>
+    </ul>
+    <p>
+      Guarde também uma cópia própria dos documentos importantes, como o contrato assinado e os
+      comprovantes.
+    </p>
+  </section>
+
+  <section id="inquilinos">
+    <h2>Dados dos inquilinos</h2>
+    <p>
+      É você quem decide quais dados de inquilinos e de outras pessoas, como fiadores, coloca no
+      zéAluguel. Nós tratamos esses dados em seu nome, só para o serviço funcionar. Na linguagem da
+      Lei Geral de Proteção de Dados (LGPD), você é o controlador, e nós, o operador.
+    </p>
+    <p>Por isso, você se compromete a:</p>
+    <ul>
+      <li>cadastrar só o necessário para administrar o aluguel;</li>
+      <li>ter um motivo legítimo para usar esses dados, como o próprio contrato de locação;</li>
+      <li>informar essas pessoas de que usa o zéAluguel e responder aos pedidos delas.</li>
+    </ul>
+    <p>Se um inquilino nos procurar para tratar dos dados dele, encaminharemos o pedido a você.</p>
+  </section>
+
+  <section id="proibido">
+    <h2>O que não é permitido</h2>
+    <ul>
+      <li>usar o zéAluguel para fraude, cobrança indevida ou qualquer fim ilegal;</li>
+      <li>cadastrar dados de outras pessoas sem motivo legítimo;</li>
+      <li>tentar acessar contas alheias, burlar limites ou prejudicar o funcionamento;</li>
+      <li>enviar arquivos com vírus ou conteúdo ilegal.</li>
+    </ul>
+    <p>
+      Podemos suspender a conta que descumprir estas regras. Sempre que possível, avisaremos antes
+      por e-mail, para você se explicar ou corrigir o problema.
+    </p>
+  </section>
+
+  <section id="disponibilidade">
+    <h2>Disponibilidade e responsabilidade</h2>
+    <p>
+      Trabalhamos para manter o zéAluguel no ar e seguro, mas não prometemos funcionamento sem
+      interrupções: pode haver manutenção, falhas ou problemas em serviços de terceiros.
+    </p>
+    <p>
+      Não respondemos por prejuízos causados por dados cadastrados errados, pela falta de pagamento
+      do inquilino ou por desacordos entre vocês. Nada nestes termos reduz os direitos que a lei
+      garante a você, inclusive os do Código de Defesa do Consumidor.
+    </p>
+  </section>
+
+  <section id="encerramento">
+    <h2>Encerramento da conta</h2>
+    <p>
+      Você pode pedir a exclusão da conta quando quiser, escrevendo do e-mail cadastrado para
+      <a [href]="'mailto:' + info.email">{{ info.email }}</a>. A exclusão apaga imóveis, inquilinos,
+      contratos, parcelas e documentos, e não pode ser desfeita. Guarde antes o que precisar, por
+      exemplo, para o imposto de renda.
+    </p>
+    <p>
+      Se o zéAluguel deixar de existir, avisaremos por e-mail com pelo menos 30 dias de
+      antecedência, para você copiar seus dados.
+    </p>
+  </section>
+
+  <section id="mudancas">
+    <h2>Mudanças nestes termos</h2>
+    <p>
+      Podemos atualizar estes termos. A data no início da página mostra a versão em vigor. Mudanças
+      que afetem seus direitos ou deveres serão avisadas por e-mail antes de valer. Se não
+      concordar, você pode encerrar a conta.
+    </p>
+  </section>
+
+  <section id="lei">
+    <h2>Lei aplicável</h2>
+    <p>
+      Valem as leis do Brasil. Se houver um desacordo, fale primeiro com a gente. Se for preciso ir
+      à Justiça, você pode usar o foro da sua cidade.
+    </p>
+  </section>
+</app-legal-page>

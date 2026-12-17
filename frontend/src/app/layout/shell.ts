@@ -4,11 +4,20 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthStore } from '../core/auth/auth-store';
+import { LegalFooter } from './legal-footer';
 import { Logo } from './logo';
 
 @Component({
   selector: 'app-shell',
-  imports: [Logo, MatButtonModule, MatToolbarModule, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [
+    LegalFooter,
+    Logo,
+    MatButtonModule,
+    MatToolbarModule,
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+  ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })

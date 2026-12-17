@@ -40,13 +40,23 @@ public class Owner {
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
+	/** Versão dos termos aceita no cadastro (spec 012). Nula nas contas anteriores. */
+	@Column(name = "terms_version", updatable = false)
+	private @Nullable String termsVersion;
+
+	@Column(name = "terms_accepted_at", updatable = false)
+	private @Nullable Instant termsAcceptedAt;
+
 	protected Owner() {
 	}
 
-	Owner(String name, String email, String passwordHash, Instant createdAt) {
+	/** Criar a conta é o aceite dos termos (R-012.6). */
+	Owner(String name, String email, String passwordHash, String termsVersion, Instant createdAt) {
 		this.name = name;
 		this.email = email;
 		this.passwordHash = passwordHash;
+		this.termsVersion = termsVersion;
+		this.termsAcceptedAt = createdAt;
 		this.createdAt = createdAt;
 	}
 

@@ -130,7 +130,12 @@ document_contents (document_id, content bytea)   -- arquivo no Postgres; docs/sp
   Em produção, guardar cópia segura da chave: perdê-la é perder os CPFs gravados.
 - Senhas com BCrypt/Argon2. Rate limit em login e no portal do inquilino.
 - Token do portal: aleatório (≥ 32 bytes), revogável, sem expor IDs sequenciais.
-- Termos de uso e política de privacidade antes do lançamento público.
+- Termos de uso e política de privacidade: `frontend/src/app/features/legal` (spec 012). Mudou um texto ou
+  o tratamento de dados? Atualizar os textos e a versão (`legal-info.ts` e `owner/Terms.java`).
+  **Antes do lançamento público:** CNPJ e demais marcadores "[a definir antes do lançamento]", caixa
+  `contato@zealuguel.com.br`, revisão por advogado e registro de acessos por 6 meses (spec própria).
+- Pedidos de titulares (acesso, cópia, exclusão): `docs/operacao/pedidos-de-titulares.md`. Tabela nova com
+  dados do locador entra em `scripts/delete-owner.sql`.
 - Nunca logar dados pessoais, chaves Pix ou tokens.
 
 ## Processo: specs antes do código (SDD)

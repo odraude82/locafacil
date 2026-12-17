@@ -1,0 +1,177 @@
+<app-legal-page title="Política de privacidade" [sections]="sections">
+  <section id="resumo">
+    <h2>Resumo</h2>
+    <ul>
+      <li>Usamos seus dados para o zéAluguel funcionar, e não para anúncios.</li>
+      <li>Não vendemos dados.</li>
+      <li>Os dados ficam em servidores nos Estados Unidos.</li>
+      <li>Você pode pedir acesso, correção ou exclusão por e-mail.</li>
+    </ul>
+  </section>
+
+  <section id="responsavel">
+    <h2>Quem é o responsável</h2>
+    <p>
+      O zéAluguel é operado por {{ info.companyName }}, CNPJ {{ info.cnpj }}, com endereço em
+      {{ info.address }}. Para qualquer assunto de privacidade, escreva para
+      <a [href]="'mailto:' + info.email">{{ info.email }}</a>.
+    </p>
+    <p>
+      Pela Lei Geral de Proteção de Dados (LGPD), somos o controlador dos dados de quem tem conta, o
+      locador. Os dados de inquilinos e de outras pessoas são cadastrados pelo locador, que é o
+      controlador deles; nós os tratamos em nome dele, como operador.
+    </p>
+  </section>
+
+  <section id="dados">
+    <h2>Quais dados tratamos e para quê</h2>
+    <dl>
+      <dt>Nome, e-mail e senha do locador</dt>
+      <dd>
+        Para criar a conta, entrar e recuperar a senha. Base legal: execução do contrato com você.
+      </dd>
+      <dt>Chave Pix do locador</dt>
+      <dd>
+        Para gerar o Pix das parcelas. Ela aparece no código que você envia ao inquilino. Base
+        legal: execução do contrato.
+      </dd>
+      <dt>Versão dos termos aceita e momento do aceite</dt>
+      <dd>
+        Para comprovar o que foi combinado. Base legal: exercício de direitos em eventual processo.
+      </dd>
+      <dt>Endereço e custos do imóvel, contrato, parcelas e pagamentos</dt>
+      <dd>Para gerar e acompanhar as cobranças. Base legal: execução do contrato.</dd>
+      <dt>Nome, CPF, e-mail e telefone do inquilino</dt>
+      <dd>
+        Para identificar o contrato e a cobrança. Só o nome é obrigatório. A base legal é definida
+        pelo locador e costuma ser o contrato de locação.
+      </dd>
+      <dt>PDF do contrato</dt>
+      <dd>
+        Opcional, para o locador ter o documento à mão. Pode conter dados de outras pessoas, como
+        fiadores. Não lemos nem analisamos o conteúdo.
+      </dd>
+      <dt>Endereço IP</dt>
+      <dd>
+        Para limitar tentativas de invasão e abuso. O zéAluguel o mantém só na memória, por até 1
+        hora. Base legal: legítimo interesse em proteger as contas.
+      </dd>
+    </dl>
+    <p>Não tomamos decisões automatizadas sobre você nem criamos perfis.</p>
+  </section>
+
+  <section id="inquilino">
+    <h2>Se você é inquilino ou fiador</h2>
+    <p>
+      Quem decide sobre os seus dados é o locador que os cadastrou, e é a ele que você deve pedir
+      acesso, correção ou exclusão. Se escrever para nós, encaminharemos o pedido ao locador.
+    </p>
+  </section>
+
+  <section id="compartilhamento">
+    <h2>Com quem compartilhamos</h2>
+    <p>Só com as empresas que fazem o zéAluguel funcionar:</p>
+    <dl>
+      <dt>Fly.io</dt>
+      <dd>Hospeda o sistema. Todo o tráfego passa por ela, inclusive o seu endereço IP.</dd>
+      <dt>Neon</dt>
+      <dd>Guarda o banco de dados, com todos os dados descritos acima e os PDFs.</dd>
+      <dt>Resend</dt>
+      <dd>Envia os e-mails de senha. Recebe o e-mail, o primeiro nome e o texto da mensagem.</dd>
+    </dl>
+    <p>Também podemos fornecer dados quando a lei ou uma ordem judicial obrigar.</p>
+  </section>
+
+  <section id="transferencia" class="highlight">
+    <h2>Seus dados ficam nos Estados Unidos</h2>
+    <p>
+      As três empresas acima guardam e processam os dados nos Estados Unidos. Isso é uma
+      transferência internacional de dados, e você tem o direito de saber como ela acontece:
+    </p>
+    <ul>
+      <li>
+        <strong>Forma:</strong> os dados são enviados por conexão criptografada e armazenados em
+        servidores nesse país, de modo contínuo.
+      </li>
+      <li><strong>Finalidade:</strong> hospedar o sistema e o banco de dados e enviar e-mails.</li>
+      <li>
+        <strong>Duração:</strong> enquanto a conta existir, mais o prazo das cópias de segurança.
+      </li>
+      <li>
+        <strong>Responsabilidades:</strong> nós escolhemos as empresas e respondemos a você; elas só
+        podem usar os dados para prestar o serviço contratado e devem protegê-los.
+      </li>
+      <li><strong>Base contratual:</strong> {{ info.transferBasis }}.</li>
+    </ul>
+    <p>Você pode pedir por e-mail a íntegra das cláusulas usadas. Respondemos em até 15 dias.</p>
+  </section>
+
+  <section id="guarda">
+    <h2>Por quanto tempo guardamos</h2>
+    <p>
+      Enquanto a conta existir, porque o histórico pode ser útil, por exemplo, para o imposto de
+      renda. Quando você pede a exclusão, apagamos a conta e tudo o que está nela em até 15 dias.
+    </p>
+    <p>
+      As cópias de segurança do banco de dados são descartadas depois de {{ info.backupRetention }}.
+      O Resend e a Fly.io mantêm registros próprios de envio e de acesso, pelos prazos deles.
+    </p>
+  </section>
+
+  <section id="seguranca">
+    <h2>Como protegemos</h2>
+    <ul>
+      <li>A conexão com o site é criptografada (HTTPS).</li>
+      <li>A senha não é guardada, só um código que não permite recuperá-la.</li>
+      <li>O CPF do inquilino é criptografado e nunca aparece inteiro na tela.</li>
+      <li>Cada locador só tem acesso aos próprios dados.</li>
+      <li>Tentativas repetidas de login são bloqueadas.</li>
+    </ul>
+    <p>
+      A chave Pix e o PDF do contrato não têm a criptografia adicional usada no CPF. Nenhum sistema
+      é totalmente seguro: se houver um incidente com risco relevante para você, avisaremos você e a
+      autoridade.
+    </p>
+  </section>
+
+  <section id="cookies">
+    <h2>Cookies</h2>
+    <p>
+      Usamos só dois, ambos necessários: um mantém você conectado, e o outro (XSRF-TOKEN) protege
+      contra ações forjadas por outros sites. Não usamos cookies de publicidade nem de medição de
+      audiência.
+    </p>
+  </section>
+
+  <section id="direitos">
+    <h2>Seus direitos</h2>
+    <p>A LGPD garante a você, a qualquer momento:</p>
+    <ul>
+      <li>confirmar se tratamos seus dados e ter acesso a eles;</li>
+      <li>corrigir dados incompletos, errados ou desatualizados;</li>
+      <li>
+        pedir que dados desnecessários ou tratados de forma irregular sejam bloqueados ou apagados;
+      </li>
+      <li>levar seus dados para outro fornecedor;</li>
+      <li>saber com quem os compartilhamos;</li>
+      <li>opor-se a um tratamento que descumpra a lei.</li>
+    </ul>
+    <p>
+      Você corrige quase tudo nas próprias telas. Para o resto, escreva do e-mail cadastrado para
+      <a [href]="'mailto:' + info.email">{{ info.email }}</a>. Respondemos em até 15 dias e podemos
+      pedir uma confirmação, para não entregar seus dados a outra pessoa.
+    </p>
+    <p>
+      Se a resposta não resolver, você pode reclamar à Autoridade Nacional de Proteção de Dados
+      (ANPD), em <a href="https://www.gov.br/anpd" target="_blank" rel="noopener">gov.br/anpd</a>.
+    </p>
+  </section>
+
+  <section id="mudancas">
+    <h2>Mudanças nesta política</h2>
+    <p>
+      A data no início da página mostra a versão em vigor. Mudanças importantes serão avisadas por
+      e-mail antes de valer. Veja também os <a routerLink="/termos">Termos de uso</a>.
+    </p>
+  </section>
+</app-legal-page>

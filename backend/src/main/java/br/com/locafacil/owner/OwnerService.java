@@ -45,7 +45,7 @@ public class OwnerService {
 					"Já existe uma conta com este e-mail.");
 		}
 		var owner = new Owner(request.name().strip(), email, passwordEncoder.encode(request.password()),
-				clock.instant());
+				Terms.CURRENT_VERSION, clock.instant());
 		return owners.save(owner);
 	}
 

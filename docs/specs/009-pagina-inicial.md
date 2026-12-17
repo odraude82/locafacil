@@ -19,7 +19,7 @@ quanto custa, e é convidado a criar a conta. Quem já tem conta continua caindo
 - **Cobrança da assinatura**: fica para quando houver gateway de assinatura. O limite de imóveis está
   na spec 011.
 - **Termos de uso e política de privacidade**: são pendência do lançamento público (`AGENTS.md`),
-  com spec própria. Enquanto não existirem, o rodapé não tem esses links (decisão 2).
+  com spec própria (012, que também acrescentou os links ao rodapé).
 - **Depoimentos e números de clientes**: ainda não existem; entram quando houver locadores usando.
 - **Blog, ferramentas grátis (calculadora de reajuste) e outras páginas de conteúdo**: pós-MVP.
 
@@ -66,7 +66,8 @@ Página `/` para visitantes, nesta ordem (textos como no desenho aprovado):
 6. **Perguntas frequentes:** preciso de CNPJ ou imobiliária?; o dinheiro do aluguel passa pelo
    zéAluguel?; quanto custa?; os dados dos meus inquilinos ficam seguros?
 7. **Convite final:** "Sua primeira cobrança em menos de 5 minutos." e "Criar conta grátis".
-8. **Rodapé:** "zéAluguel · zealuguel.com.br".
+8. **Rodapé:** "zéAluguel", "Termos de uso", "Política de privacidade" e o e-mail de contato
+   (spec 012).
 
 Título da aba: "zéAluguel · Gestão de aluguéis para o pequeno locador". O `index.html` ganha
 `<meta name="description">` com a frase da abertura.
@@ -111,3 +112,4 @@ Respondidas em 2026-12-13 (todas as recomendações aprovadas):
   para as seções e volta ao topo a cada navegação. A página usa as cores da marca, não o tema do
   Material, e redefine a altura de linha herdada do tema (20 px fixos).
 - 2026-12-16 — preço e textos relacionados alterados pela spec 011.
+- 2026-12-16 — rodapé com os textos legais (spec 012).
