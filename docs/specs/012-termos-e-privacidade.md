@@ -71,9 +71,9 @@ Levantado no código em 2026-12-16; é a base da política.
   inquilino que chegar ao zéAluguel é encaminhado ao locador.
 - **R-012.5 — Só a verdade.** Os textos não prometem o que o sistema não faz. Em especial, dizem que
   o CPF é criptografado, sem estender isso à chave Pix e ao PDF.
-- **R-012.11 — Dados do responsável.** Nome, CNPJ, endereço e contato ficam em um único arquivo do
-  frontend, usado pelas duas páginas. Até o CNPJ existir, mostram "[a definir antes do lançamento]",
-  texto que não pode ir para produção.
+- **R-012.11 — Dados do responsável.** Os dados de quem opera ficam em um único arquivo do frontend,
+  usado pelas duas páginas. Até o CNPJ existir, as páginas identificam o serviço só pelo nome
+  zéAluguel e pelo e-mail de contato, sem nome, CPF/CNPJ ou endereço (decisão 7).
 
 ### Aceite
 
@@ -158,7 +158,9 @@ Passos manuais, fora do validador:
 3. Conferir no painel do Neon por quanto tempo o histórico do banco é mantido e escrever esse prazo na
    política.
 4. Revisão jurídica dos dois textos (decisão 6).
-5. Trocar o marcador da R-012.11 pelos dados do CNPJ e atualizar a data da versão.
+5. Voltar a mostrar nome empresarial, CNPJ e endereço nas duas páginas (R-012.11) e atualizar a data
+   da versão. Obrigatório antes do lançamento público: a LGPD (art. 9º, III) pede a identificação do
+   controlador e o Decreto 7.962/2013 (art. 2º), o nome e o CPF/CNPJ de quem oferece o serviço.
 
 ## Decisões
 
@@ -174,6 +176,11 @@ Respondidas em 2026-12-16 (todas as recomendações aprovadas):
 5. Dados guardados enquanto a conta existir, porque o histórico serve ao imposto de renda → R-012.3.
 6. Revisão pontual por advogado antes do lançamento público; a homologação segue sem ela → Para
    publicar.
+
+Respondida em 2026-12-18:
+
+7. Na fase inicial, as páginas não vinculam o serviço a um CPF ou CNPJ: saem nome, CNPJ e endereço, e
+   fica o e-mail de contato. Voltam com o CNPJ → R-012.11, Para publicar.
 
 ## Tarefas
 
@@ -209,3 +216,5 @@ Respondidas em 2026-12-16 (todas as recomendações aprovadas):
 - 2026-12-16 — implementada; `scripts/validate-spec.sh 012` (9 critérios) e `009` (6) passam. Os
   passos de "Para publicar" continuam pendentes. Os marcadores cobrem também o prazo das cópias do Neon
   e a base contratual da transferência para os EUA.
+- 2026-12-18 — decisão 7: sem nome, CPF/CNPJ e endereço do responsável até o CNPJ existir; versão dos
+  textos passa a 2026-12-18.
