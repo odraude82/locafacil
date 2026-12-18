@@ -150,13 +150,15 @@ Telas:
 
 Passos manuais, fora do validador:
 
-1. Criar a caixa de e-mail de contato e testar o **recebimento** (o Resend está configurado só para envio).
+1. ~~Criar a caixa de e-mail de contato e testar o **recebimento**.~~ Feito em 2026-12-18: o
+   `contato@zealuguel.com.br` recebe e responde.
 2. Conferir, nos contratos de Fly.io, Neon e Resend, como cobrem a transferência de dados do Brasil. A
    Resolução 19/2024 deu 12 meses, já vencidos, para adotar as cláusulas-padrão da ANPD. O contrato do
    Resend cita as da União Europeia, mas não as brasileiras; os da Fly.io e do Neon não foram lidos por
    completo. Levar o ponto à revisão jurídica.
-3. Conferir no painel do Neon por quanto tempo o histórico do banco é mantido e escrever esse prazo na
-   política.
+3. ~~Conferir no painel do Neon por quanto tempo o histórico do banco é mantido e escrever esse prazo
+   na política.~~ Feito em 2026-12-18: 6 horas (*Settings → Instant restore*, plano gratuito). Se o
+   plano ou a janela mudarem, atualizar `backupRetention` em `legal-info.ts` e a versão dos textos.
 4. Revisão jurídica dos dois textos (decisão 6).
 5. Voltar a mostrar nome empresarial, CNPJ e endereço nas duas páginas (R-012.11) e atualizar a data
    da versão. Obrigatório antes do lançamento público: a LGPD (art. 9º, III) pede a identificação do
@@ -218,3 +220,5 @@ Respondida em 2026-12-18:
   e a base contratual da transferência para os EUA.
 - 2026-12-18 — decisão 7: sem nome, CPF/CNPJ e endereço do responsável até o CNPJ existir; versão dos
   textos passa a 2026-12-18.
+- 2026-12-18 — "Para publicar", passo 1: caixa de contato criada e recebimento testado.
+- 2026-12-18 — "Para publicar", passo 3: cópias do Neon guardadas por 6 horas, escrito na política.
