@@ -11,9 +11,9 @@
 
 ## Objetivo
 
-Antes de criar a conta, o locador sabe quem opera o zéAluguel, quais são as regras e o que é feito com
-os dados dele e dos inquilinos. O sistema guarda a prova do aceite e passa a se comportar como a
-política descreve.
+Antes de criar a conta, o locador sabe quem opera o zéAluguel (na fase inicial, só o nome do serviço e
+o contato: R-012.11), quais são as regras e o que é feito com os dados dele e dos inquilinos. O
+sistema guarda a prova do aceite e passa a se comportar como a política descreve.
 
 ## Fora do escopo
 
@@ -54,15 +54,15 @@ Levantado no código em 2026-12-16; é a base da política.
 
 - **R-012.1 — Páginas.** `/termos` e `/privacidade` são públicas, abrem com ou sem sessão e mostram a
   data da versão. Linguagem simples, em pt-BR.
-- **R-012.2 — Termos.** Cobrem, no mínimo: quem opera e contato; o que o serviço faz e não faz (não é
-  imobiliária, não recebe nem repassa o aluguel, não dá consultoria jurídica ou tributária); conta e
+- **R-012.2 — Termos.** Cobrem, no mínimo: quem opera, na forma da R-012.11, e contato; o que o
+  serviço faz e não faz (não é imobiliária, não recebe nem repassa o aluguel, não dá consultoria jurídica ou tributária); conta e
   senha; grátis para 1 imóvel, e que preço futuro não é cobrado sem novo aceite; responsabilidade do
   locador pelos dados que cadastra e por conferir valores e chave Pix; uso proibido; suspensão e
   encerramento; disponibilidade e responsabilidade, sem afastar direitos do Código de Defesa do
   Consumidor; mudanças nos termos; lei brasileira.
 - **R-012.3 — Política.** Traz o que pedem o art. 9º da LGPD e o art. 17, § 2º, da Resolução CD/ANPD
-  nº 19/2024: controlador e contatos; dados, finalidades e bases legais; prazo de guarda; com quem são
-  compartilhados e para quê; segurança; cookies; direitos do titular, como exercê-los e como reclamar
+  nº 19/2024: controlador, na forma da R-012.11, e contatos; dados, finalidades e bases legais;
+  prazo de guarda; com quem são compartilhados e para quê; segurança; cookies; direitos do titular, como exercê-los e como reclamar
   à ANPD. A **transferência para os EUA** tem seção própria, com destaque: forma, duração, finalidade,
   país e responsabilidades.
 - **R-012.4 — Papéis.** Para os dados do locador, o zéAluguel é controlador. Para os do inquilino, o
@@ -140,8 +140,8 @@ Telas:
   logado também as abre, sem sair da conta.
 - **CA-012.6** — Em "Criar conta", a frase do aceite aparece e cada link abre a página certa em outra
   aba, mantendo o que já foi digitado.
-- **CA-012.7** — A política mostra o controlador, o e-mail de contato, Fly.io, Neon e Resend, a seção
-  da transferência para os EUA e o direito de reclamar à ANPD.
+- **CA-012.7** — A política mostra a seção do responsável, o e-mail de contato, Fly.io, Neon e
+  Resend, a seção da transferência para os EUA e o direito de reclamar à ANPD.
 - **CA-012.8** — Ao abrir a página inicial, o cadastro e o painel, o navegador não faz nenhuma
   requisição a outro domínio, e os textos usam a Plus Jakarta Sans.
 - **CA-012.9** — Em 360 px de largura, as duas páginas não têm rolagem lateral.
@@ -167,7 +167,7 @@ Passos manuais, fora do validador:
 Respondidas em 2026-12-16 (todas as recomendações aprovadas):
 
 1. Quem opera será uma empresa: CNPJ aberto antes do lançamento, com o tipo definido com um contador.
-   Até lá, a implementação usa um marcador → R-012.11, Para publicar.
+   Até lá, as páginas ficam sem nome, CNPJ e endereço (decisão 7) → R-012.11, Para publicar.
 2. Um só e-mail, `contato@zealuguel.com.br`, para suporte e privacidade. A ANPD dispensa o agente de
    pequeno porte de indicar encarregado, desde que mantenha um canal para os titulares (Resolução
    2/2022, art. 11) → R-012.9.
