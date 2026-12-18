@@ -150,7 +150,8 @@ Telas:
 
 Passos manuais, fora do validador:
 
-1. Criar a caixa de e-mail de contato e testar o **recebimento** (o Resend está configurado só para envio).
+1. ~~Criar a caixa de e-mail de contato e testar o **recebimento**.~~ Feito em 2026-12-18: o
+   `contato@zealuguel.com.br` recebe e responde.
 2. Conferir, nos contratos de Fly.io, Neon e Resend, como cobrem a transferência de dados do Brasil. A
    Resolução 19/2024 deu 12 meses, já vencidos, para adotar as cláusulas-padrão da ANPD. O contrato do
    Resend cita as da União Europeia, mas não as brasileiras; os da Fly.io e do Neon não foram lidos por
@@ -218,3 +219,4 @@ Respondida em 2026-12-18:
   e a base contratual da transferência para os EUA.
 - 2026-12-18 — decisão 7: sem nome, CPF/CNPJ e endereço do responsável até o CNPJ existir; versão dos
   textos passa a 2026-12-18.
+- 2026-12-18 — "Para publicar", passo 1: caixa de contato criada e recebimento testado.
