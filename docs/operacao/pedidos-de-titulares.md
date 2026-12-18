@@ -62,4 +62,4 @@ psql "$URL" -v email=fulano@exemplo.com -v confirmar=sim -f scripts/delete-owner
 fly apps restart zealuguel
 ```
 
-As cópias de segurança do Neon somem no prazo do plano. Responda ao locador que a conta foi excluída.
+As cópias de segurança do Neon somem em 6 horas (History window do projeto). Responda ao locador que a conta foi excluída.

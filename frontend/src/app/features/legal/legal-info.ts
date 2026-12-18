@@ -13,8 +13,8 @@ const PENDING = '[a definir antes do lançamento]';
  */
 export const LEGAL_INFO = {
   email: 'contato@zealuguel.com.br',
-  /** Por quanto tempo o Neon mantém o histórico do banco. */
-  backupRetention: PENDING,
+  /** Por quanto tempo o Neon mantém o histórico do banco (History window do projeto de produção). */
+  backupRetention: '6 horas',
   /** Cláusulas contratuais que autorizam a transferência para os EUA (revisão jurídica). */
   transferBasis: PENDING,
 } as const;
