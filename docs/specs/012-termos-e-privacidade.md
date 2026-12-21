@@ -222,3 +222,5 @@ Respondida em 2026-12-18:
   textos passa a 2026-12-18.
 - 2026-12-18 — "Para publicar", passo 1: caixa de contato criada e recebimento testado.
 - 2026-12-18 — "Para publicar", passo 3: cópias do Neon guardadas por 6 horas, escrito na política.
+- 2026-12-21 — spec 013: textos passam a dizer que o uso é gratuito e por convite; versão 2026-12-21. Não há mais
+  lançamento público nem CNPJ previstos; os links legais do visitante ficam no rodapé do login.

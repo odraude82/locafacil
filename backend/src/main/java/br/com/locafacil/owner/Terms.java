@@ -7,7 +7,7 @@ package br.com.locafacil.owner;
 public final class Terms {
 
 	/** Data da versão vigente, gravada no aceite de cada conta nova. */
-	public static final String CURRENT_VERSION = "2026-12-18";
+	public static final String CURRENT_VERSION = "2026-12-21";
 
 	private Terms() {
 	}

@@ -22,6 +22,8 @@ export default defineConfig({
     {
       command: './mvnw -q spring-boot:run',
       cwd: '../backend',
+      // O mesmo código de e2e/support.ts (spec 013). Backend já no ar precisa usar este também.
+      env: { SIGNUP_CODE: process.env['SIGNUP_CODE'] ?? 'convite-dev' },
       // 401 sem sessão conta como "no ar".
       url: 'http://localhost:8080/api/v1/auth/me',
       reuseExistingServer: !process.env['CI'],

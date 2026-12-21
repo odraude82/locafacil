@@ -1,14 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-import { PASSWORD, pick, signedInOwner, uniqueEmail } from './support';
+import { INVITE_CODE, PASSWORD, pick, signedInOwner, uniqueEmail } from './support';
 
 test.describe('Conta e login', () => {
   test('visitante cria conta e cai no início pedindo a chave Pix', async ({ page }) => {
     await page.goto('/entrar');
-    await page.getByRole('link', { name: 'Crie grátis' }).click();
+    await page.getByRole('link', { name: 'Tenho um convite' }).click();
     await page.getByRole('button', { name: 'Criar conta' }).click();
     await expect(page.getByText('Informe seu nome.')).toBeVisible();
 
+    await page.getByLabel('Código de convite').fill(INVITE_CODE);
     await page.getByLabel('Seu nome').fill('Ana Souza');
     await page.getByLabel('E-mail').fill(uniqueEmail());
     await page.getByLabel('Senha').fill(PASSWORD);
@@ -22,8 +23,7 @@ test.describe('Conta e login', () => {
     const { email } = await signedInOwner(page);
     await page.goto('/');
     await page.getByRole('button', { name: 'Sair' }).click();
-    await expect(page).toHaveURL(/\/$/);
-    await page.goto('/entrar');
+    await expect(page).toHaveURL(/\/entrar$/);
 
     await page.getByLabel('E-mail').fill(email);
     await page.getByLabel('Senha').fill('senha-errada-123');

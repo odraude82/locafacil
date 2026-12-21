@@ -1,15 +1,10 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard, visitorGuard } from './core/auth/auth-guards';
+import { authGuard, guestGuard } from './core/auth/auth-guards';
 
 export const routes: Routes = [
-  {
-    path: '',
-    pathMatch: 'full',
-    title: 'zéAluguel · Gestão de aluguéis para o pequeno locador',
-    canMatch: [visitorGuard],
-    loadComponent: () => import('./features/landing/landing').then((m) => m.Landing),
-  },
+  // Em "/", visitante vai para /entrar pelo authGuard (spec 013). A página de apresentação da spec 009
+  // continua em features/landing, sem rota.
   {
     path: 'entrar',
     title: 'Entrar · zéAluguel',

@@ -24,7 +24,10 @@ if (!specFile) {
 }
 
 const idPattern = new RegExp(`CA-${specArg}\\.\\d+`, 'g');
-const criteria = [...new Set(readFileSync(join(root, 'docs/specs', specFile), 'utf8').match(idPattern) ?? [])];
+const specText = readFileSync(join(root, 'docs/specs', specFile), 'utf8');
+// Critério removido fica riscado, "~~CA-004.5~~" (ver README): não precisa de teste.
+const removed = new Set([...specText.matchAll(/~~(CA-[\w.]+)~~/g)].map((m) => m[1]));
+const criteria = [...new Set(specText.match(idPattern) ?? [])].filter((id) => !removed.has(id));
 if (criteria.length === 0) {
   console.error(`Nenhum critério CA-${specArg}.N encontrado em ${specFile}`);
   process.exit(2);

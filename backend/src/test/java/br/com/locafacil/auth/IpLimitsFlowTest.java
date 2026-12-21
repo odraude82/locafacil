@@ -54,7 +54,7 @@ class IpLimitsFlowTest {
 	@DisplayName("CA-010.12: contas criadas, limite por IP")
 	void limitsSignups() {
 		assertLimited(Action.SIGNUP, HttpStatus.CREATED, () -> post("/api/v1/auth/signup", """
-				{"name": "Ana", "email": "%s", "password": "senha-segura-123"}
+				{"name": "Ana", "email": "%s", "password": "senha-segura-123", "inviteCode": "convite-teste"}
 				""".formatted(uniqueEmail())));
 	}
 

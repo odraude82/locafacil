@@ -104,7 +104,7 @@ class DeleteOwnerScriptTest {
 
 	private long ownerWithEverything(String email) {
 		MvcTestResult signup = post(null, "/api/v1/auth/signup",
-				"{\"name\": \"Ana\", \"email\": \"%s\", \"password\": \"senha-segura-123\"}".formatted(email));
+				"{\"name\": \"Ana\", \"email\": \"%s\", \"password\": \"senha-segura-123\", \"inviteCode\": \"convite-teste\"}".formatted(email));
 		assertThat(signup).hasStatus(HttpStatus.CREATED);
 		var session = (MockHttpSession) signup.getRequest().getSession(false);
 		long property = idOf(post(session, "/api/v1/properties",

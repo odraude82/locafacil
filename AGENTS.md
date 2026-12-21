@@ -12,8 +12,9 @@ Referência de mercado: Rentos (rentos.com.br). Inspiração de funcionalidades 
 textos, identidade visual e modelos de contrato devem ser próprios.
 
 Diferenciais iniciais:
-- Preço: no lançamento, grátis e limitado a 1 imóvel por locador; mais imóveis só quando houver cobrança
-  (decidido em 2026-12-15, spec 011). O limite vem de `PROPERTY_LIMIT`.
+- **Uso privado** (decidido em 2026-12-21, spec 013): só o dono e amigos convidados, grátis, sem lançamento
+  público, planos ou divulgação. Criar conta exige o código `SIGNUP_CODE`. Limite de imóveis: `PROPERTY_LIMIT`
+  (10 no Fly.io).
 - Simplicidade radical: poucas telas, poucos campos obrigatórios.
 - Ferramentas gratuitas para atrair tráfego (calculadora de reajuste etc.) — pós-MVP.
 
@@ -168,7 +169,7 @@ Estrutura: `backend/` (Spring Boot 4.2, Java 25), `frontend/` (Angular 22), `doc
 - Banco e e-mail locais: `docker compose up -d` (Postgres: db/usuário/senha `locafacil`, porta 5432;
   Mailpit: captura os e-mails, caixa de entrada em http://localhost:8025)
 - Backend: `cd backend && ./mvnw spring-boot:run` (porta 8080; variáveis `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
-  `CPF_ENCRYPTION_KEY`; limite de imóveis ativos por locador: `PROPERTY_LIMIT`, padrão 1; e-mail: `APP_BASE_URL`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`,
+  `CPF_ENCRYPTION_KEY`; código de convite do cadastro: `SIGNUP_CODE`, vazio = cadastro fechado; limite de imóveis ativos por locador: `PROPERTY_LIMIT`, padrão 1; e-mail: `APP_BASE_URL`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`,
   `SMTP_PASSWORD`, `SMTP_STARTTLS_REQUIRED`, com padrões para o Mailpit; atrás de proxy: `CLIENT_IP_HEADER`). Em desenvolvimento, as variáveis ficam em `backend/.env` (fora do git): copie
   `backend/.env.sample` e gere a chave com `openssl rand -base64 32`. Sem a chave, o backend não sobe.
 - Testes backend: `cd backend && ./mvnw test` (usa Testcontainers — precisa do Docker)

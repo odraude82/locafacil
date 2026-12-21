@@ -21,6 +21,7 @@ class IpLimits {
 	enum Action {
 
 		LOGIN_FAILURE(30, Duration.ofMinutes(15)), SIGNUP(10, Duration.ofHours(1)),
+		INVALID_INVITE(10, Duration.ofHours(1)),
 		RESET_REQUEST(10, Duration.ofHours(1)), INVALID_RESET_TOKEN(10, Duration.ofHours(1));
 
 		final int max;
