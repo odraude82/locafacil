@@ -100,6 +100,8 @@ test.describe('Spec 012 — termos e privacidade', () => {
     }
     const transfer = text.getByRole('heading', { name: 'Seus dados ficam nos Estados Unidos' });
     await expect(transfer).toBeVisible();
+    await expect(text).toContainText('não incluem as cláusulas-padrão brasileiras');
+    await expect(text).not.toContainText('a definir');
     await expect(text.getByText(/reclamar à Autoridade Nacional de Proteção/)).toBeVisible();
 
     // O índice leva à seção.

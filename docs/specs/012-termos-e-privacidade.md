@@ -224,3 +224,7 @@ Respondida em 2026-12-18:
 - 2026-12-18 — "Para publicar", passo 3: cópias do Neon guardadas por 6 horas, escrito na política.
 - 2026-12-21 — spec 013: textos passam a dizer que o uso é gratuito e por convite; versão 2026-12-21. Não há mais
   lançamento público nem CNPJ previstos; os links legais do visitante ficam no rodapé do login.
+- 2026-12-21 — "Para publicar", passo 2: a política deixa de ter marcador pendente. A base da transferência passa a
+  ser a execução do contrato (LGPD, art. 33, IX, e art. 7º, V), e o texto diz que os termos dos provedores não
+  incluem as cláusulas-padrão brasileiras. Não verificado: a íntegra da Resolução 19/2024 e dos contratos de dados
+  da Fly.io e do Neon. A base é discutível para os dados dos inquilinos, e não houve revisão jurídica.

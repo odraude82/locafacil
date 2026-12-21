@@ -133,7 +133,7 @@ document_contents (document_id, content bytea)   -- arquivo no Postgres; docs/sp
 - Token do portal: aleatório (≥ 32 bytes), revogável, sem expor IDs sequenciais.
 - Termos de uso e política de privacidade: `frontend/src/app/features/legal` (spec 012). Mudou um texto ou
   o tratamento de dados? Atualizar os textos e a versão (`legal-info.ts` e `owner/Terms.java`).
-  **Antes do lançamento público:** CNPJ e demais marcadores "[a definir antes do lançamento]",
+  **Se um dia houver lançamento público:** CNPJ e identificação do responsável nas páginas,
   revisão por advogado e registro de acessos por 6 meses (spec própria).
 - Pedidos de titulares (acesso, cópia, exclusão): `docs/operacao/pedidos-de-titulares.md`. Tabela nova com
   dados do locador entra em `scripts/delete-owner.sql`.
