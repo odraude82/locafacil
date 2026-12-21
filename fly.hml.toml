@@ -1,7 +1,7 @@
 # Homologação no Fly.io: app separado, com banco e segredos próprios (nunca os de produção).
 # Criar uma vez:
 #   fly apps create zealuguel-hml
-#   fly secrets set -a zealuguel-hml DB_URL=... DB_USERNAME=... DB_PASSWORD=... CPF_ENCRYPTION_KEY=... SMTP_PASSWORD=...
+#   fly secrets set -a zealuguel-hml DB_URL=... DB_USERNAME=... DB_PASSWORD=... CPF_ENCRYPTION_KEY=... SMTP_PASSWORD=... SIGNUP_CODE=...
 #   (banco: um branch do Neon separado do de produção; chave: openssl rand -base64 32, diferente da de produção)
 # Deploy: fly deploy -c fly.hml.toml --ha=false
 # A máquina desliga sem uso e liga na primeira requisição (pode levar alguns segundos). Com ela parada,
@@ -16,6 +16,8 @@ primary_region = "iad"
   SERVER_FORWARD_HEADERS_STRATEGY = "native"
   # IP do cliente para os limites por IP (o proxy do Fly sempre sobrescreve este cabeçalho).
   CLIENT_IP_HEADER = "Fly-Client-IP"
+  # Imóveis ativos por conta (spec 013).
+  PROPERTY_LIMIT = "10"
   # E-mail pelo Resend (spec 010). A chave de API é o segredo SMTP_PASSWORD.
   APP_BASE_URL = "https://zealuguel-hml.fly.dev"
   SMTP_HOST = "smtp.resend.com"

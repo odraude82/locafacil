@@ -59,9 +59,11 @@ class AuthController {
 
 	private final IpLimits ipLimits;
 
+	private final SignupInvite invite;
+
 	AuthController(OwnerService owners, AuthenticationManager authenticationManager,
 			SecurityContextRepository securityContextRepository, LoginAttemptLimiter limiter,
-			PasswordService passwords, OwnerSessions sessions, IpLimits ipLimits) {
+			PasswordService passwords, OwnerSessions sessions, IpLimits ipLimits, SignupInvite invite) {
 		this.owners = owners;
 		this.authenticationManager = authenticationManager;
 		this.securityContextRepository = securityContextRepository;
@@ -69,13 +71,21 @@ class AuthController {
 		this.passwords = passwords;
 		this.sessions = sessions;
 		this.ipLimits = ipLimits;
+		this.invite = invite;
 	}
 
 	@PostMapping("/signup")
 	@ResponseStatus(HttpStatus.CREATED)
 	OwnerResponse signup(@Valid @RequestBody SignupRequest body, HttpServletRequest request,
 			HttpServletResponse response) {
+		ipLimits.check(Action.INVALID_INVITE, request);
 		ipLimits.check(Action.SIGNUP, request);
+		// Antes do e-mail: sem convite, não dá para descobrir quem tem conta (R-013.4).
+		if (!invite.accepts(body.inviteCode())) {
+			ipLimits.record(Action.INVALID_INVITE, request);
+			throw new BusinessException(HttpStatus.FORBIDDEN, "INVALID_INVITE",
+					"Convite inválido. Peça um novo a quem convidou você.");
+		}
 		var owner = owners.signup(body);
 		ipLimits.record(Action.SIGNUP, request);
 		var principal = new OwnerPrincipal(owner.getId(), owner.getEmail(), null);

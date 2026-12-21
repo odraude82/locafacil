@@ -24,7 +24,7 @@ public final class TestOwners {
 			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
-					{"name": "%s", "email": "%s", "password": "senha-segura-123"}
+					{"name": "%s", "email": "%s", "password": "senha-segura-123", "inviteCode": "convite-teste"}
 					""".formatted(name, "locador-" + UUID.randomUUID() + "@exemplo.com"))
 			.exchange();
 		assertThat(result).hasStatus(HttpStatus.CREATED);

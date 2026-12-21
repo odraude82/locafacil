@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { PartialMatchRouteSnapshot, Route, Router, UrlSegment, UrlTree } from '@angular/router';
 
-import { authGuard, guestGuard, visitorGuard } from './auth-guards';
+import { authGuard, guestGuard } from './auth-guards';
 import { AuthStore } from './auth-store';
 
 function fakeStore(loggedIn: boolean) {
   return { ensureLoaded: () => Promise.resolve(), isLoggedIn: () => loggedIn };
 }
 
-function run(guard: typeof authGuard | typeof visitorGuard, loggedIn: boolean) {
+function run(guard: typeof authGuard, loggedIn: boolean) {
   TestBed.configureTestingModule({
     providers: [{ provide: AuthStore, useValue: fakeStore(loggedIn) }],
   });
@@ -38,15 +38,5 @@ describe('guestGuard', () => {
 
   it('sends a logged-in owner to the home page', async () => {
     expect(urlOf(await run(guestGuard, true))).toBe('/');
-  });
-});
-
-describe('visitorGuard', () => {
-  it('shows the landing page to visitors', async () => {
-    expect(await run(visitorGuard, false)).toBe(true);
-  });
-
-  it('skips the landing page for a logged-in owner, without redirecting', async () => {
-    expect(await run(visitorGuard, true)).toBe(false);
   });
 });

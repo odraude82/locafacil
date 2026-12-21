@@ -1,12 +1,18 @@
 <main class="card">
   <p class="brand"><app-logo /></p>
-  <h1>Crie sua conta grátis</h1>
+  <h1>Crie sua conta</h1>
 
   @if (error()) {
     <p class="form-error" role="alert">{{ error() }}</p>
   }
 
   <form (submit)="onSubmit(); $event.preventDefault()" novalidate>
+    <mat-form-field>
+      <mat-label>Código de convite</mat-label>
+      <input matInput autocomplete="off" [formField]="signupForm.inviteCode" />
+      <mat-error>{{ signupForm.inviteCode().errors()[0]?.message }}</mat-error>
+    </mat-form-field>
+
     <mat-form-field>
       <mat-label>Seu nome</mat-label>
       <input matInput autocomplete="name" [formField]="signupForm.name" />

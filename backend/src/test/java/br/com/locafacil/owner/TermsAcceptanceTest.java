@@ -71,7 +71,7 @@ class TermsAcceptanceTest {
 			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
-					{"name": "Ana", "email": "%s", "password": "senha-segura-123"}
+					{"name": "Ana", "email": "%s", "password": "senha-segura-123", "inviteCode": "convite-teste"}
 					""".formatted(email))
 			.exchange();
 	}

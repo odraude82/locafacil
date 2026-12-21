@@ -47,6 +47,9 @@ app:
   limits:
     # Imóveis ativos por locador (spec 011).
     active-properties: ${PROPERTY_LIMIT:1}
+  signup:
+    # Código de convite para criar conta (spec 013). Vazio = cadastro fechado.
+    invite-code: ${SIGNUP_CODE:}
   crypto:
     cpf-key: ${CPF_ENCRYPTION_KEY:}
   mail:

@@ -344,7 +344,7 @@ class PasswordFlowTest {
 			.extractingPath("$.errors.newPassword")
 			.isEqualTo(message);
 		assertThat(post("/api/v1/auth/signup", """
-				{"name": "Ana", "email": "%s", "password": "%s"}
+				{"name": "Ana", "email": "%s", "password": "%s", "inviteCode": "convite-teste"}
 				""".formatted(uniqueEmail(), tooLong))).hasStatus(HttpStatus.BAD_REQUEST)
 			.bodyJson()
 			.extractingPath("$.errors.password")
@@ -365,7 +365,7 @@ class PasswordFlowTest {
 	private String signup(String name) {
 		String email = uniqueEmail();
 		assertThat(post("/api/v1/auth/signup", """
-				{"name": "%s", "email": "%s", "password": "%s"}
+				{"name": "%s", "email": "%s", "password": "%s", "inviteCode": "convite-teste"}
 				""".formatted(name, email, PASSWORD))).hasStatus(HttpStatus.CREATED);
 		return email;
 	}

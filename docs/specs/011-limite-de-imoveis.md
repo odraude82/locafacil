@@ -118,7 +118,7 @@ Telas:
 - **CA-011.10** — No limite, `/imoveis/novo` mostra o aviso e o link de volta, sem o formulário.
 - **CA-011.11** — No limite, "Reativar" em um arquivado mostra a mensagem da API e ele continua na
   lista de arquivados.
-- **CA-011.12** — A página inicial mostra "Grátis" para 1 imóvel e "Em breve" para mais imóveis, e não
+- **~~CA-011.12~~** — (removido pela spec 013: a página inicial não tem mais rota) A página inicial mostra "Grátis" para 1 imóvel e "Em breve" para mais imóveis, e não
   contém "2 imóveis" nem "R$ 29,90".
 
 Na spec 009, no mesmo PR: a R-009.4 aponta para a R-011.7, e o CA-009.5 fica só com os recursos
@@ -159,3 +159,4 @@ Respondidas em 2026-12-16 (todas as recomendações aprovadas):
 - 2026-12-16 — implementada; `scripts/validate-spec.sh 011` (12 critérios) e `009` (6) passam. O limite
   fica em `owner/OwnerLimits`, e a conferência, em `PropertyService`. Os testes de tela da 011 precisam
   do backend com `PROPERTY_LIMIT` no padrão.
+- 2026-12-21 — spec 013: produção e homologação usam `PROPERTY_LIMIT` 10; o padrão continua 1. A R-011.7 (preço) deixa de valer.

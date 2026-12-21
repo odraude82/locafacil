@@ -67,7 +67,7 @@ class AuthFlowTest {
 			.with(RealCsrf.token(mvc))
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
-					{"name": "", "email": "nao-e-email", "password": "curta"}
+					{"name": "", "email": "nao-e-email", "password": "curta", "inviteCode": "convite-teste"}
 					""")
 			.exchange();
 
@@ -236,7 +236,7 @@ class AuthFlowTest {
 
 	private static String signupJson(String name, String email) {
 		return """
-				{"name": "%s", "email": "%s", "password": "%s"}
+				{"name": "%s", "email": "%s", "password": "%s", "inviteCode": "convite-teste"}
 				""".formatted(name, email, PASSWORD);
 	}
 

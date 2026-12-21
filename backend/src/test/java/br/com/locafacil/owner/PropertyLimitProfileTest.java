@@ -54,7 +54,7 @@ class PropertyLimitProfileTest {
 	@DisplayName("CA-011.7: cadastro, login e perfil também informam o limite")
 	void everyOwnerResponseHasTheLimit() {
 		String account = """
-				{"name": "Ana", "email": "limite@exemplo.com", "password": "senha-segura-123"}
+				{"name": "Ana", "email": "limite@exemplo.com", "password": "senha-segura-123", "inviteCode": "convite-teste"}
 				""";
 		MvcTestResult signup = mvc.post()
 			.uri("/api/v1/auth/signup")

@@ -2,7 +2,7 @@
  * Versão vigente dos termos e da política (spec 012). Ao mudar um texto, atualize a data aqui e em
  * Terms.java, no backend, que grava a versão aceita no cadastro.
  */
-export const LEGAL_VERSION = '2026-12-18';
+export const LEGAL_VERSION = '2026-12-21';
 
 /** Não pode ir para produção: ver "Para publicar" na spec 012. */
 const PENDING = '[a definir antes do lançamento]';

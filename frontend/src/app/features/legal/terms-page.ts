@@ -16,7 +16,7 @@ export class TermsPage {
     { id: 'quem-somos', title: 'Quem somos' },
     { id: 'servico', title: 'O que o zéAluguel faz e não faz' },
     { id: 'conta', title: 'Sua conta' },
-    { id: 'preco', title: 'Preço' },
+    { id: 'uso', title: 'Uso gratuito e por convite' },
     { id: 'responsabilidades', title: 'Suas responsabilidades' },
     { id: 'inquilinos', title: 'Dados dos inquilinos' },
     { id: 'proibido', title: 'O que não é permitido' },

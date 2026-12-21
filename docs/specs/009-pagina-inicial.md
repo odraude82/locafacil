@@ -1,6 +1,6 @@
 # Spec 009 — Página inicial (apresentação do produto)
 
-- **Status:** Implementada
+- **Status:** Implementada; fora de uso desde a spec 013 (o código fica em `features/landing`, sem rota)
 - **Item do escopo:** fora da lista numerada do `AGENTS.md`; necessária para o lançamento (hoje quem
   digita o endereço cai direto no login, sem saber o que é o zéAluguel)
 - **Depende de:** identidade visual zéAluguel (logo, cores e fonte já no frontend); conta e login (já implementados)
@@ -76,19 +76,19 @@ Título da aba: "zéAluguel · Gestão de aluguéis para o pequeno locador". O `
 
 Frontend (unitário):
 
-- **CA-009.1** — Sem sessão, `/` abre a página inicial; com sessão, `/` abre a tela "Início" do
+- **~~CA-009.1~~** — (removido pela spec 013: a página não tem mais rota) Sem sessão, `/` abre a página inicial; com sessão, `/` abre a tela "Início" do
   painel. Nenhum dos dois casos redireciona para `/entrar`.
 
 Telas:
 
-- **CA-009.2** — Visitante abre `/`, vê o título "Seus aluguéis cobrados e conferidos, sem
+- **~~CA-009.2~~** — (removido pela spec 013: a página não tem mais rota) Visitante abre `/`, vê o título "Seus aluguéis cobrados e conferidos, sem
   planilha." e, em "Criar conta grátis", chega à tela de cadastro.
-- **CA-009.3** — Visitante clica em "Entrar" na página inicial e chega à tela de login.
-- **CA-009.4** — Locador logado que abre `/` vê o painel ("Olá, …"), e não a página inicial; ao
+- **~~CA-009.3~~** — (removido pela spec 013: a página não tem mais rota) Visitante clica em "Entrar" na página inicial e chega à tela de login.
+- **~~CA-009.4~~** — (removido pela spec 013: a página não tem mais rota) Locador logado que abre `/` vê o painel ("Olá, …"), e não a página inicial; ao
   sair, volta para a página inicial.
-- **CA-009.5** — A página mostra os recursos do v1 marcados "Em breve". (O preço passou para o
+- **~~CA-009.5~~** — (removido pela spec 013: a página não tem mais rota) A página mostra os recursos do v1 marcados "Em breve". (O preço passou para o
   CA-011.12.)
-- **CA-009.6** — Em 360 px de largura, a página não tem rolagem lateral e o botão "Criar conta
+- **~~CA-009.6~~** — (removido pela spec 013: a página não tem mais rota) Em 360 px de largura, a página não tem rolagem lateral e o botão "Criar conta
   grátis" da abertura fica visível sem rolar.
 
 ## Decisões
@@ -113,3 +113,4 @@ Respondidas em 2026-12-13 (todas as recomendações aprovadas):
   Material, e redefine a altura de linha herdada do tema (20 px fixos).
 - 2026-12-16 — preço e textos relacionados alterados pela spec 011.
 - 2026-12-16 — rodapé com os textos legais (spec 012).
+- 2026-12-21 — página sem rota e critérios removidos pela spec 013 (uso privado).

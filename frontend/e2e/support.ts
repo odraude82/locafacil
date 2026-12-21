@@ -4,6 +4,9 @@ import { Page, expect } from '@playwright/test';
 
 export const PASSWORD = 'senha-segura-123';
 
+/** O mesmo código que o playwright.config.ts passa ao backend (spec 013). */
+export const INVITE_CODE = process.env['SIGNUP_CODE'] ?? 'convite-dev';
+
 export function uniqueEmail(): string {
   return `e2e-${randomUUID()}@exemplo.com`;
 }
@@ -18,7 +21,7 @@ export async function signedInOwner(page: Page, name = 'Ana Souza'): Promise<{ e
   const xsrf = (await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN');
   expect(xsrf, 'cookie XSRF-TOKEN').toBeDefined();
   const response = await page.request.post('/api/v1/auth/signup', {
-    data: { name, email, password: PASSWORD },
+    data: { name, email, password: PASSWORD, inviteCode: INVITE_CODE },
     headers: { 'X-XSRF-TOKEN': xsrf!.value },
   });
   expect(response.status()).toBe(201);
